@@ -45,7 +45,12 @@ def check_query(query):
                 else:
                     if tag in DENY_NODES or (tag.endswith("Stmt") and tag!="SelectStmt"):
                         raise PolicyError("Unsupported or disallowed SQL construct: "+tag)
-                    if tag=="WithClause" and value.get("recursive"):
+                    # libpg_query serializes some embedded AST fields without a node wrapper.
+                    if tag in ("intoClause","lockingClause") and value:
+                        raise PolicyError("SELECT INTO and row locking are disallowed")
+                    if tag=="SelectStmt" and (value.get("intoClause") or value.get("lockingClause")):
+                        raise PolicyError("SELECT INTO and row locking are disallowed")
+                    if tag in ("WithClause","withClause") and isinstance(value,dict) and value.get("recursive"):
                         raise PolicyError("Recursive CTE is unsupported")
                     if tag=="RangeVar" and (value.get("schemaname") or value.get("catalogname") or value.get("relname") not in set(TABLES)|ctes):
                         raise PolicyError("Relation outside fixture allowlist")
