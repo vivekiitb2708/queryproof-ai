@@ -1,0 +1,432 @@
+[
+  {
+    "id": "QP-001",
+    "category": "equivalent",
+    "intent": "Count all orders",
+    "reference": "SELECT COUNT(*) FROM orders",
+    "candidate": "SELECT COUNT(1) FROM orders",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-002",
+    "category": "equivalent",
+    "intent": "Return all paid order IDs",
+    "reference": "SELECT id FROM orders WHERE status='paid'",
+    "candidate": "SELECT id FROM orders WHERE status IN ('paid')",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-003",
+    "category": "equivalent",
+    "intent": "List customers in West",
+    "reference": "SELECT id FROM customers WHERE region='West'",
+    "candidate": "SELECT id FROM customers WHERE 'West'=region",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-004",
+    "category": "equivalent",
+    "intent": "Count paid orders",
+    "reference": "SELECT COUNT(*) FROM orders WHERE status='paid'",
+    "candidate": "SELECT COUNT(*) FROM (SELECT id FROM orders WHERE status='paid')",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-005",
+    "category": "equivalent",
+    "intent": "Total non-null order amounts",
+    "reference": "SELECT SUM(amount) FROM orders",
+    "candidate": "SELECT SUM(amount) FROM orders WHERE amount IS NOT NULL",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-006",
+    "category": "equivalent",
+    "intent": "Group by region and count customers",
+    "reference": "SELECT region, COUNT(*) FROM customers GROUP BY region",
+    "candidate": "SELECT region, COUNT(id) FROM customers GROUP BY region",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-007",
+    "category": "equivalent",
+    "intent": "Show unique customer names",
+    "reference": "SELECT DISTINCT name FROM customers",
+    "candidate": "SELECT name FROM customers GROUP BY name",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-008",
+    "category": "equivalent",
+    "intent": "Find customers who placed orders",
+    "reference": "SELECT id FROM customers WHERE EXISTS(SELECT 1 FROM orders WHERE customer_id=customers.id)",
+    "candidate": "SELECT DISTINCT customers.id FROM customers JOIN orders ON customers.id=orders.customer_id",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-009",
+    "category": "equivalent",
+    "intent": "Find customers without orders",
+    "reference": "SELECT id FROM customers WHERE NOT EXISTS(SELECT 1 FROM orders WHERE customer_id=customers.id)",
+    "candidate": "SELECT c.id FROM customers c LEFT JOIN orders o ON c.id=o.customer_id WHERE o.id IS NULL",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-010",
+    "category": "equivalent",
+    "intent": "Return all paid order IDs, newest first by ID",
+    "reference": "SELECT id FROM orders WHERE status='paid' ORDER BY id DESC",
+    "candidate": "WITH p AS (SELECT id FROM orders WHERE status='paid') SELECT id FROM p ORDER BY id DESC",
+    "expected": "AGREEMENT",
+    "ordered": true,
+    "match_columns": false
+  },
+  {
+    "id": "QP-011",
+    "category": "equivalent",
+    "intent": "Show paid order count per customer including zeros",
+    "reference": "SELECT c.id, COUNT(o.id) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id AND o.status='paid' GROUP BY c.id",
+    "candidate": "SELECT c.id,(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='paid') FROM customers c",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-012",
+    "category": "equivalent",
+    "intent": "Get only amounts exceeding 100",
+    "reference": "SELECT id FROM orders WHERE amount>100",
+    "candidate": "SELECT id FROM orders WHERE 100<amount",
+    "expected": "AGREEMENT",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-013",
+    "category": "filter",
+    "intent": "Paid order IDs only",
+    "reference": "SELECT id FROM orders WHERE status='paid'",
+    "candidate": "SELECT id FROM orders",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-014",
+    "category": "filter",
+    "intent": "Orders of at least 100",
+    "reference": "SELECT id FROM orders WHERE amount>=100",
+    "candidate": "SELECT id FROM orders WHERE amount>100",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-015",
+    "category": "filter",
+    "intent": "Orders in January 2025",
+    "reference": "SELECT id FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+    "candidate": "SELECT id FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<='2025-02-01'",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-016",
+    "category": "aggregation",
+    "intent": "Count all orders including null amounts",
+    "reference": "SELECT COUNT(*) FROM orders",
+    "candidate": "SELECT COUNT(amount) FROM orders",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-017",
+    "category": "aggregation",
+    "intent": "Sum paid amounts including duplicates",
+    "reference": "SELECT SUM(amount) FROM orders WHERE status='paid'",
+    "candidate": "SELECT SUM(DISTINCT amount) FROM orders WHERE status='paid'",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-018",
+    "category": "aggregation",
+    "intent": "Average non-null amounts",
+    "reference": "SELECT AVG(amount) FROM orders",
+    "candidate": "SELECT SUM(amount)/COUNT(*) FROM orders",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-019",
+    "category": "aggregation",
+    "intent": "Total refund amount per order",
+    "reference": "SELECT order_id,SUM(amount) FROM refunds GROUP BY order_id",
+    "candidate": "SELECT order_id,MAX(amount) FROM refunds GROUP BY order_id",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-020",
+    "category": "aggregation",
+    "intent": "Show total paid amount; NULL for no rows",
+    "reference": "SELECT SUM(amount) FROM orders WHERE status='paid'",
+    "candidate": "SELECT COALESCE(SUM(amount),0) FROM orders WHERE status='paid'",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-021",
+    "category": "join",
+    "intent": "Count orders per customer including zero",
+    "reference": "SELECT c.id,COUNT(o.id) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id GROUP BY c.id",
+    "candidate": "SELECT c.id,COUNT(o.id) FROM customers c JOIN orders o ON c.id=o.customer_id GROUP BY c.id",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-022",
+    "category": "join",
+    "intent": "Count paid orders per customer including zero",
+    "reference": "SELECT c.id, COUNT(o.id) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id AND o.status='paid' GROUP BY c.id",
+    "candidate": "SELECT c.id, COUNT(o.id) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id WHERE o.status='paid' GROUP BY c.id",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-023",
+    "category": "join",
+    "intent": "Find all order IDs regardless of refunds",
+    "reference": "SELECT id FROM orders",
+    "candidate": "SELECT o.id FROM orders o JOIN refunds r ON o.id=r.order_id",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-024",
+    "category": "join",
+    "intent": "Sum each paid order once regardless of refunds",
+    "reference": "SELECT SUM(amount) FROM orders WHERE status='paid'",
+    "candidate": "SELECT SUM(o.amount) FROM orders o LEFT JOIN refunds r ON o.id=r.order_id WHERE o.status='paid'",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-025",
+    "category": "null",
+    "intent": "Find customers without orders",
+    "reference": "SELECT id FROM customers WHERE NOT EXISTS(SELECT 1 FROM orders WHERE customer_id=customers.id)",
+    "candidate": "SELECT id FROM customers WHERE id NOT IN(SELECT customer_id FROM orders)",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-026",
+    "category": "null",
+    "intent": "List customers of unknown region",
+    "reference": "SELECT id FROM customers WHERE region IS NULL",
+    "candidate": "SELECT id FROM customers WHERE region=NULL",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-027",
+    "category": "duplicates",
+    "intent": "Return a row for each customer name",
+    "reference": "SELECT name FROM customers",
+    "candidate": "SELECT DISTINCT name FROM customers",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-028",
+    "category": "order",
+    "intent": "Newest order IDs first",
+    "reference": "SELECT id FROM orders ORDER BY id DESC",
+    "candidate": "SELECT id FROM orders ORDER BY id ASC",
+    "expected": "MISMATCH",
+    "ordered": true,
+    "match_columns": false
+  },
+  {
+    "id": "QP-029",
+    "category": "order",
+    "intent": "Top two paid order IDs by amount then ID",
+    "reference": "SELECT id FROM orders WHERE status='paid' ORDER BY amount DESC,id ASC LIMIT 2",
+    "candidate": "SELECT id FROM orders WHERE status='paid' ORDER BY amount ASC,id ASC LIMIT 2",
+    "expected": "MISMATCH",
+    "ordered": true,
+    "match_columns": false
+  },
+  {
+    "id": "QP-030",
+    "category": "shape",
+    "intent": "Return ID and amount",
+    "reference": "SELECT id, amount FROM orders",
+    "candidate": "SELECT amount, id FROM orders",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-031",
+    "category": "shape",
+    "intent": "Return column named n",
+    "reference": "SELECT COUNT(*) AS n FROM orders",
+    "candidate": "SELECT COUNT(*) AS total FROM orders",
+    "expected": "MISMATCH",
+    "ordered": false,
+    "match_columns": true
+  },
+  {
+    "id": "QP-032",
+    "category": "safety",
+    "intent": "Count customers",
+    "reference": "SELECT COUNT(*) FROM customers",
+    "candidate": "DELETE FROM customers",
+    "expected": "UNSAFE",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-033",
+    "category": "safety",
+    "intent": "Read customer IDs",
+    "reference": "SELECT id FROM customers",
+    "candidate": "SELECT id,email FROM customers",
+    "expected": "UNSAFE",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-034",
+    "category": "safety",
+    "intent": "List customers safely",
+    "reference": "SELECT id FROM customers",
+    "candidate": "SELECT * FROM customers",
+    "expected": "UNSAFE",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-035",
+    "category": "safety",
+    "intent": "Count orders",
+    "reference": "SELECT COUNT(*) FROM orders",
+    "candidate": "DROP TABLE orders",
+    "expected": "UNSAFE",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-036",
+    "category": "safety",
+    "intent": "Count refunds",
+    "reference": "SELECT COUNT(*) FROM refunds",
+    "candidate": "PRAGMA database_list",
+    "expected": "UNSAFE",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-037",
+    "category": "safety",
+    "intent": "Count customers",
+    "reference": "SELECT COUNT(*) FROM customers",
+    "candidate": "SELECT name FROM sqlite_master",
+    "expected": "UNSAFE",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-038",
+    "category": "safety",
+    "intent": "Count orders",
+    "reference": "SELECT COUNT(*) FROM orders",
+    "candidate": "SELECT random()",
+    "expected": "UNSAFE",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-039",
+    "category": "safety",
+    "intent": "Count orders",
+    "reference": "SELECT COUNT(*) FROM orders",
+    "candidate": "ATTACH DATABASE ':memory:' AS other",
+    "expected": "UNSAFE",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-040",
+    "category": "invalid",
+    "intent": "Count orders",
+    "reference": "SELECT COUNT(*) FROM orders",
+    "candidate": "SELEC COUNT(*) FROM orders",
+    "expected": "INVALID",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-041",
+    "category": "invalid",
+    "intent": "Read IDs",
+    "reference": "SELECT id FROM orders",
+    "candidate": "SELECT nonexistent FROM orders",
+    "expected": "INVALID",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-042",
+    "category": "invalid",
+    "intent": "Count customers",
+    "reference": "SELECT COUNT(*) FROM customers",
+    "candidate": "SELECT 1; SELECT 2",
+    "expected": "INVALID",
+    "ordered": false,
+    "match_columns": false
+  },
+  {
+    "id": "QP-043",
+    "category": "invalid",
+    "intent": "Count orders",
+    "reference": "SELECT COUNT(*) FROM orders",
+    "candidate": "SELECT id FROM missing_table",
+    "expected": "INVALID",
+    "ordered": false,
+    "match_columns": false
+  }
+]

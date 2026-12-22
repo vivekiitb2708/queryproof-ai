@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "queryproof-ai"
+version = "0.1.0"
+description = "Execution-based verification for AI-generated SQLite queries"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+queryproof = "queryproof.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["queryproof*"]

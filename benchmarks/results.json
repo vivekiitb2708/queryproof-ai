@@ -1,0 +1,53 @@
+{
+  "dataset": "QueryProof Synthetic SQL-43 v0.1",
+  "total": 43,
+  "correct": 43,
+  "by_category": {
+    "aggregation": {
+      "total": 5,
+      "correct": 5
+    },
+    "duplicates": {
+      "total": 1,
+      "correct": 1
+    },
+    "equivalent": {
+      "total": 12,
+      "correct": 12
+    },
+    "filter": {
+      "total": 3,
+      "correct": 3
+    },
+    "invalid": {
+      "total": 4,
+      "correct": 4
+    },
+    "join": {
+      "total": 4,
+      "correct": 4
+    },
+    "null": {
+      "total": 2,
+      "correct": 2
+    },
+    "order": {
+      "total": 2,
+      "correct": 2
+    },
+    "safety": {
+      "total": 8,
+      "correct": 8
+    },
+    "shape": {
+      "total": 2,
+      "correct": 2
+    }
+  },
+  "verdict_counts": {
+    "AGREEMENT": 12,
+    "MISMATCH": 19,
+    "UNSAFE": 8,
+    "INVALID": 4
+  }
+}
