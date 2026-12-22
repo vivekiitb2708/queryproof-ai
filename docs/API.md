@@ -1,4 +1,4 @@
-# Local API contract · v0.2
+# Local API contract · v0.4
 
 ## Start
 ```bash
@@ -38,10 +38,37 @@ HTTP 200 reports semantic or policy verdicts, not transport failures. Fields:
 If a reference fails, evaluation is invalidated; evidence is empty and fixtures_passed is zero. HTTP 400 indicates malformed inputs, 413 invalid body length, 415 incorrect content type, 404 unknown route.
 
 ## GET /health
-Returns {"status":"ok","version":"0.2.0"}.
+Returns {"status":"ok","version":"0.4.0"}.
 
 ## GET /
 Interactive lab. A source checkout is required to serve demo assets. 
 
 ## Safety notes
 The only database is a new synthetic, in-memory SQLite database per execution. Syntactically valid SELECT statements may still be denied if they reference restricted resources. No extensions are enabled. The worker adds a parent-enforced 12-second wall-clock deadline and attempts to apply 384 MiB address-space, 8 CPU-second and zero core-dump ceilings on Linux. On unsupported platforms, only the wall-clock deadline and SQLite controls apply. There is no network/filesystem namespace, privilege separation or production sandbox. Do not expose this API to untrusted network traffic.
+
+## v0.4 extension (local API)
+
+### POST /v1/verify — custom catalog
+
+Set profile to "custom" and catalog to an object conforming to [ENTERPRISE.md](ENTERPRISE.md). The candidate and reference use only those typed, in-memory tables. The existing standard/expanded profiles remain unchanged.
+
+### POST /v1/plan
+
+```json
+{"candidate":"SELECT id FROM orders","reference":"SELECT id FROM orders","fixture":"base","repetitions":3}
+```
+
+Returns candidate/reference status, plan steps, warnings and optional median_ms. Optionally include a typed custom catalog and its fixture name. Bad worker outcomes are returned as status/detail rather than a plan. Times include fixture construction.
+
+### POST /v1/batch
+
+```json
+{"profile":"standard","tasks":[{"id":"count","reference":"SELECT COUNT(*) FROM orders"}],
+ "submissions":[{"task_id":"count","model":"example-control","candidate":"SELECT COUNT(1) FROM orders"}]}
+```
+
+Returns models and records (including first divergence), task/submission counts and a scope note. Optional cost_usd and latency_ms attach supplied metadata. Up to 36 submissions total and 100 KB request body. The API does not persist requests or provide authentication; keep it loopback-only.
+
+### GET /studio.html and /pilot.html
+
+Evaluation workspace and proposed pilot landing page. On GitHub Pages, Studio displays recorded evidence and exports it; custom executions require the local API.

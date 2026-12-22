@@ -4,10 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "queryproof-ai"
-version = "0.2.0"
-description = "Execution-based verification for AI-generated SQLite queries"
+version = "0.4.0"
+description = "Execution-based verification for AI-generated SQL queries"
 requires-python = ">=3.11"
 dependencies = []
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1,<4", "pglast>=6,<8"]
 
 [project.scripts]
 queryproof = "queryproof.cli:main"

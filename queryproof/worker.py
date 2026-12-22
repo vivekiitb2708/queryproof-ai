@@ -22,7 +22,20 @@ def set_resource_limits():
 def main():
     isolation = set_resource_limits()
     payload = json.load(sys.stdin)
-    result = verify(**payload)
+    operation=payload.pop("operation","verify")
+    if operation=="plan":
+        from .plans import compare_plans
+        result=compare_plans(**payload)
+    elif operation=="verify":
+        catalog=payload.pop("catalog",None)
+        if payload.get("profile")=="custom":
+            from .catalog import verify_custom
+            payload.pop("profile")
+            result=verify_custom(catalog=catalog,**payload)
+        else:
+            result=verify(**payload)
+    else:
+        raise ValueError("unknown worker operation")
     result["isolation"] = isolation
     print(json.dumps(result, allow_nan=False))
     return 0

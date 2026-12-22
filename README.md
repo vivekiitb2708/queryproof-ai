@@ -18,9 +18,9 @@ Evidence-first evaluation · Counterexample analysis · Read-only execution · R
 
 A generated SQL statement can run successfully and still answer the wrong question. A faulty `LEFT JOIN`, duplicate elimination, off-by-one date filter, or NULL-sensitive aggregate may pass one dataset and fail on another. QueryProof checks candidate SQL independently of the model that generated it: execute against intentionally varied, synthetic fixtures and surface concrete evidence when the results disagree.
 
-QueryProof v0.2 supports **SQLite on built-in synthetic data**. It uses no model API, credentials, customer data, or external services.
+QueryProof v0.4 supports **SQLite on built-in and custom typed synthetic data, plus an optional disposable PostgreSQL lab**. The default SQLite path uses no model API, credentials, customer data or external services; the separate PostgreSQL path uses a disposable local service.
 
-| Verification capability | Implementation in v0.2 |
+| Verification capability | Implementation in v0.4 |
 |---|---|
 | Execution-based comparison | Candidate vs. trusted reference on four standard or twelve expanded fixture variants |
 | Semantic bug evidence | Result columns, rows, multiplicity, optional row order/column names, first counterexample and bounded difference preview |
@@ -28,7 +28,24 @@ QueryProof v0.2 supports **SQLite on built-in synthetic data**. It uses no model
 | Resource control | VM step, deadline, SQL size, result row and approximate output budgets |
 | Reproducibility | 43 regression pairs + 72 mutation pairs (24 families), multiple baselines and committed results |
 | Process containment | CLI/API worker with parent timeout; Linux resource ceilings where supported |
-| Interfaces | Python library, CLI, local JSON HTTP API, interactive web lab |
+| Interfaces | Python library, CLI, local JSON HTTP API, interactive lab and Studio |
+| Custom schema | Typed JSON catalogs, per-column policy, fresh in-memory database |
+| Performance | SQLite plan steps, bounded local timing observations |
+| Evaluation workflow | Batch import of supplied model SQL, coverage and exportable JSON/CSV/HTML reports |
+| PostgreSQL | Optional fixture-only adapter with parser policy, reader grants and integration CI |
+
+## v0.4 product workflow
+
+- [Evaluation Studio](docs/studio.html): import model submissions, compare results, inspect plans and export evidence.
+- [Enterprise integration guide](docs/ENTERPRISE.md): custom catalog, PostgreSQL lab, API and batch examples.
+- [Pilot protocol](docs/PILOT.md): research design-partner proposal and feedback criteria.
+- [Two-minute demo recording script](docs/DEMO.md).
+- [Commercial landing page source](docs/pilot.html).
+
+```bash
+python -m queryproof.cli batch examples/model-submissions.json --output runs/example-001
+python -m queryproof.cli plan --candidate "SELECT status, COUNT(*) FROM orders GROUP BY status" --reference "SELECT status, COUNT(id) FROM orders GROUP BY status"
+```
 
 ## Quickstart
 
@@ -161,10 +178,10 @@ Potential customers include AI evaluation teams, analytics copilots, data platfo
 
 ## Limitations and responsible use
 
-This prototype has no external database adapter, SQL dialect migration, natural-language-to-SQL intent checker, cost optimizer, authentication or production sandbox. The CLI/API subprocess is defense in depth only; the in-process Python library remains available for trusted local use. Fixture agreement is not mathematical proof; incorrect queries can agree by coincidence, and a flawed reference invalidates the task. SQLite safety controls are defense in depth, not a hardened multi-tenant security boundary. Run only locally on the supplied synthetic data. Do not deploy the HTTP server publicly.
+This prototype has no production database adapter, natural-language-to-SQL intent checker, cost optimizer, hosted authentication or production sandbox. Optional PostgreSQL support is limited to a disposable localhost synthetic fixture lab. The CLI/API subprocess is defense in depth only; the in-process Python library remains available for trusted local use. Fixture agreement is not mathematical proof; incorrect queries can agree by coincidence, and a flawed reference invalidates the task. SQLite safety controls are defense in depth, not a hardened multi-tenant security boundary. Run only locally on the supplied synthetic data. Do not deploy the HTTP server publicly.
 
 ## Author
 
 Vivek Kumar Verma · IIT Bombay (BS Chemistry) · [GitHub](https://github.com/vivekiitb2708)
 
-Research prototype, v0.2.0. License selection pending.
+Research prototype, v0.4.0. License selection pending.

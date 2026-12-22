@@ -20,14 +20,14 @@ class APITests(unittest.TestCase):
         cls.server.server_close()
         cls.thread.join()
 
-    def post(self, payload):
-        req = Request(self.url+"/v1/verify", json.dumps(payload).encode(),
+    def post(self, payload, route="/v1/verify"):
+        req = Request(self.url+route, json.dumps(payload).encode(),
             headers={"Content-Type": "application/json"})
-        with urlopen(req,timeout=3) as response:
+        with urlopen(req,timeout=25) as response:
             return json.load(response)
 
     def test_health(self):
-        with urlopen(self.url+"/health",timeout=3) as response:
+        with urlopen(self.url+"/health",timeout=25) as response:
             self.assertEqual(json.load(response)["status"],"ok")
 
     def test_verify(self):
@@ -42,6 +42,13 @@ class APITests(unittest.TestCase):
         self.assertEqual(report["fixtures_total"],12)
         self.assertIn(report["isolation"],("linux_resource_limits","wall_clock_only"))
 
+    def test_plan(self):
+        r=self.post({"candidate":"SELECT id FROM orders","reference":"SELECT id FROM orders"},"/v1/plan")
+        self.assertEqual(r["candidate"]["status"],"OK")
+    def test_batch(self):
+        r=self.post({"tasks":[{"id":"n","reference":"SELECT COUNT(*) FROM orders"}],
+                     "submissions":[{"task_id":"n","model":"control","candidate":"SELECT COUNT(1) FROM orders"}]},"/v1/batch")
+        self.assertEqual(r["models"][0]["agreed"],1)
     def test_validation(self):
         for payload in [{}, {"candidate":"SELECT 1","reference":"SELECT 1","ordered":"false"},
                          {"candidate":"SELECT 1","reference":"SELECT 1","profile":"bad"}]:

@@ -28,20 +28,20 @@ class QueryResult:
 class ResourceLimit(Exception):
     pass
 
-def _run(sql: str, fixture: str) -> QueryResult:
+def _run(sql: str, fixture: str, *, factory=make_db, table_policy=TABLES, explain=False) -> QueryResult:
     if not isinstance(sql, str) or not sql.strip() or len(sql) > MAX_SQL:
         return QueryResult("INVALID", [], [], "SQL must be nonempty and at most 12,000 characters.")
-    db = make_db(fixture)
+    db = factory(fixture)
     denied: list[str] = []
     limit_hit = False
     steps = 0
-    deadline = time.monotonic() + 0.5
+    deadline = time.monotonic() + 2.0
     def authorize(action, arg1, arg2, database, source):
         if action == sqlite3.SQLITE_SELECT:
             return sqlite3.SQLITE_OK
         if action == sqlite3.SQLITE_READ:
             table, column = (arg1 or "").lower(), (arg2 or "").lower()
-            if table in TABLES and ((database == "main" and column in TABLES[table]) or (arg2 == "" and database in (None, "main"))):
+            if table in table_policy and table_policy[table] and ((database == "main" and column in table_policy[table]) or (arg2 == "" and database in (None, "main"))):
                 return sqlite3.SQLITE_OK
         if action == sqlite3.SQLITE_FUNCTION and (arg2 or "").lower() in FUNCTIONS:
             return sqlite3.SQLITE_OK
@@ -61,7 +61,7 @@ def _run(sql: str, fixture: str) -> QueryResult:
         db.setlimit(sqlite3.SQLITE_LIMIT_COMPOUND_SELECT, 20)
         db.set_authorizer(authorize)
         db.set_progress_handler(progress, 100)
-        cur = db.execute(sql)
+        cur = db.execute(("EXPLAIN QUERY PLAN " if explain else "") + sql)
         if cur.description is None:
             return QueryResult("UNSAFE", [], [], "No tabular result.")
         rows = []
@@ -86,6 +86,10 @@ def _run(sql: str, fixture: str) -> QueryResult:
 
 def _cell(value):
     # Treat equal numeric int/float values as equal, but keep strings and NULL distinct.
+    if isinstance(value, dict) and "$decimal" in value:
+        return ("decimal",value["$decimal"])
+    if isinstance(value,bool):
+        return ("boolean",value)
     return ("null", None) if value is None else ("number", value) if isinstance(value, (int, float)) else ("text", value)
 
 def _equivalent(candidate: QueryResult, reference: QueryResult, ordered: bool, match_columns: bool) -> bool:
@@ -113,7 +117,7 @@ def _difference(candidate: QueryResult, reference: QueryResult, ordered: bool,
     a, b = Counter(left), Counter(right)
     extra, missing = a - b, b - a
     def preview(bag):
-        return [{"row": [item[1] for item in key], "multiplicity": count}
+        return [{"row": [{"$decimal":item[1]} if item[0]=="decimal" else item[1] for item in key], "multiplicity": count}
                 for key, count in list(bag.items())[:max_preview]]
     if extra or missing:
         return {"kind": "row_multiplicity", "extra_count": sum(extra.values()),
@@ -131,14 +135,20 @@ def verify_on(candidate: str, reference: str, *, fixtures: tuple[str, ...],
     """Evaluate a specific nonempty fixture sequence (used by the baseline experiment)."""
     if not fixtures or any(name not in PROFILES["expanded"] for name in fixtures):
         raise ValueError("Unknown or empty fixture sequence")
+    return compare_fixtures(candidate, reference, fixtures=fixtures, runner=_run,
+                            ordered=ordered, match_columns=match_columns)
+
+
+def compare_fixtures(candidate, reference, *, fixtures, runner, ordered=False, match_columns=False):
+    """Shared typed result comparison, independent of the execution adapter."""
     evidence = []
     for fixture in fixtures:
-        r = _run(reference, fixture)
+        r = runner(reference, fixture)
         if r.status != "OK":
             return {"verdict": "REFERENCE_ERROR", "fixtures_passed": 0,
                 "fixtures_total": len(fixtures), "evidence": [], "first_divergence": None,
                 "detail": f"Reference failed on {fixture}: {r.status}: {r.detail}"}
-        c = _run(candidate, fixture)
+        c = runner(candidate, fixture)
         equal = c.status == "OK" and _equivalent(c, r, ordered, match_columns)
         evidence.append({"fixture": fixture, "matches": equal, "candidate": asdict(c),
                          "reference": asdict(r),

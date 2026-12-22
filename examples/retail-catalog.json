@@ -1,0 +1,16 @@
+{
+  "tables": {
+    "sales": [
+      {"name":"sale_id","type":"integer","nullable":false},
+      {"name":"product","type":"text","nullable":false},
+      {"name":"amount","type":"integer"},
+      {"name":"region","type":"text"},
+      {"name":"internal_note","type":"text","restricted":true}
+    ]
+  },
+  "fixtures": {
+    "normal": {"sales":[[1,"Garnet",120,"East","synthetic"],[2,"Ruby",220,"West","synthetic"]]},
+    "edge": {"sales":[[1,"Garnet",120,"East","synthetic"],[2,"Ruby",null,"West","synthetic"],[3,"Ruby",120,"West","synthetic"]]},
+    "empty": {"sales":[]}
+  }
+}

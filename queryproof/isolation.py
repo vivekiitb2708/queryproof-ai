@@ -4,31 +4,44 @@ import json
 import subprocess
 import sys
 from .fixtures import PROFILES
+from .catalog import validate
 
 DEFAULT_TIMEOUT = 12.0
 
-def verify_isolated(candidate: str, reference: str, *, ordered: bool = False,
-                    match_columns: bool = False, profile: str = "standard",
-                    timeout: float = DEFAULT_TIMEOUT) -> dict:
-    """Use a fresh Python interpreter and parent-enforced wall-clock timeout."""
-    if profile not in PROFILES:
-        raise ValueError("profile must be standard or expanded")
-    payload = dict(candidate=candidate, reference=reference, ordered=ordered,
-                   match_columns=match_columns, profile=profile)
+def _dispatch(payload, timeout):
     try:
         result = subprocess.run([sys.executable, "-m", "queryproof.worker"],
-            input=json.dumps(payload), capture_output=True, text=True,
+            input=json.dumps(payload,allow_nan=False), capture_output=True, text=True,
             encoding="utf-8", timeout=timeout, check=False)
-        if result.returncode != 0:
-            status, detail = "WORKER_ERROR", "Verification worker exited without a valid report."
-        else:
-            output = json.loads(result.stdout)
-            if not isinstance(output, dict) or "verdict" not in output:
-                raise ValueError("unexpected worker response")
-            return output
+        if result.returncode==0:
+            output=json.loads(result.stdout)
+            if isinstance(output,dict):
+                return output
+        return {"status":"WORKER_ERROR","detail":"Worker exited without a valid report."}
     except subprocess.TimeoutExpired:
-        status, detail = "LIMIT", "Verification process exceeded its wall-clock deadline."
-    except (OSError, ValueError, UnicodeError):
-        status, detail = "WORKER_ERROR", "Verification worker unavailable or returned an invalid report."
-    return {"verdict": status, "fixtures_passed": 0, "fixtures_total": len(PROFILES[profile]),
-            "evidence": [], "first_divergence": None, "profile": profile, "detail": detail}
+        return {"status":"LIMIT","detail":"Worker exceeded parent wall-clock deadline."}
+    except (OSError,ValueError,UnicodeError):
+        return {"status":"WORKER_ERROR","detail":"Worker unavailable or returned an invalid report."}
+
+def verify_isolated(candidate: str, reference: str, *, ordered: bool = False,
+                    match_columns: bool = False, profile: str = "standard",
+                    timeout: float = DEFAULT_TIMEOUT, catalog=None) -> dict:
+    if profile=="custom":
+        validate(catalog)
+        total=len(catalog["fixtures"])
+    elif profile in PROFILES and catalog is None:
+        total=len(PROFILES[profile])
+    else:
+        raise ValueError("Use standard/expanded or custom with catalog")
+    payload=dict(operation="verify",candidate=candidate,reference=reference,ordered=ordered,
+                 match_columns=match_columns,profile=profile,catalog=catalog)
+    report=_dispatch(payload,timeout)
+    if "verdict" in report:
+        return report
+    return {"verdict":report.get("status","WORKER_ERROR"),"fixtures_passed":0,"fixtures_total":total,
+            "evidence":[],"first_divergence":None,"profile":profile,"detail":report.get("detail","Invalid worker report")}
+
+def inspect_isolated(candidate,reference,*,catalog=None,fixture=None,repetitions=3,timeout=DEFAULT_TIMEOUT):
+    if catalog is not None: validate(catalog)
+    return _dispatch(dict(operation="plan",candidate=candidate,reference=reference,
+                          catalog=catalog,fixture=fixture,repetitions=repetitions),timeout)

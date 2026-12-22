@@ -14,15 +14,20 @@
 
 Still pending: independent annotation and externally held-out data, formal dialect parser, query-plan analysis and public Pages deployment.
  
-## v0.3 — enterprise evaluation
-- PostgreSQL adapter in ephemeral test containers, customer-defined fixture import
-- Schema/policy contracts, evaluation pipelines and exportable evidence
-- Model comparison by observed failure class, cost and verified pass rates
+## v0.3 — integration foundation (implemented in combined v0.4)
+- Typed custom SQLite catalog and restricted-column policy.
+- Optional disposable PostgreSQL fixture adapter, parser policy and service CI.
+- SQLite and PostgreSQL plan inspection; local SQLite timing observations.
 
-## v0.4 — pilot-ready commercial product
-- Authentication, tenant isolation, secure task submission, API keys and audit logs
-- CI integration and a dashboard for SQL evaluation runs
-- Documented privacy, retention, operations and security review
+## v0.4 — evaluation workspace (implemented)
+- Batch evaluation of supplied candidate SQL; coverage, agreement and optional supplied-cost comparison.
+- Studio, local API, JSON/CSV/HTML reports, example input and recorded evidence.
+- Pilot landing page, protocol, outreach draft and demo script.
+
+## v0.5 — validation and commercialization (pending)
+- Real independently reviewed outputs, design-partner interviews and pilot.
+- Public static demo deployment; record actual two-minute video.
+- Production-grade isolation, authentication, tenant security, audit logs, persistence and hosted deployment.
 
 ## Commercial hypotheses (not existing revenue)
 - Developer tier: local verification and regression benchmark.

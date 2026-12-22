@@ -1,0 +1,534 @@
+{
+  "profile": "expanded",
+  "task_count": 8,
+  "submission_count": 24,
+  "models": [
+    {
+      "model": "Equivalent controls",
+      "submitted": 8,
+      "task_total": 8,
+      "evaluated": 8,
+      "agreed": 8,
+      "verdicts": {
+        "AGREEMENT": 8
+      },
+      "agreement_rate": 1.0,
+      "coverage": 1.0,
+      "reported_cost_usd": null,
+      "cost_per_agreement_usd": null
+    },
+    {
+      "model": "Mutation set A",
+      "submitted": 8,
+      "task_total": 8,
+      "evaluated": 8,
+      "agreed": 2,
+      "verdicts": {
+        "MISMATCH": 6,
+        "AGREEMENT": 2
+      },
+      "agreement_rate": 0.25,
+      "coverage": 1.0,
+      "reported_cost_usd": null,
+      "cost_per_agreement_usd": null
+    },
+    {
+      "model": "Mutation set B",
+      "submitted": 8,
+      "task_total": 8,
+      "evaluated": 8,
+      "agreed": 0,
+      "verdicts": {
+        "MISMATCH": 8
+      },
+      "agreement_rate": 0.0,
+      "coverage": 1.0,
+      "reported_cost_usd": null,
+      "cost_per_agreement_usd": null
+    }
+  ],
+  "records": [
+    {
+      "model": "Equivalent controls",
+      "task_id": "paid_total",
+      "verdict": "AGREEMENT",
+      "fixtures_passed": 12,
+      "fixtures_total": 12,
+      "first_divergence": null
+    },
+    {
+      "model": "Mutation set A",
+      "task_id": "paid_total",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 5,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              215
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              210
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "model": "Mutation set B",
+      "task_id": "paid_total",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 5,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              300
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              400
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "model": "Equivalent controls",
+      "task_id": "positive",
+      "verdict": "AGREEMENT",
+      "fixtures_passed": 12,
+      "fixtures_total": 12,
+      "first_divergence": null
+    },
+    {
+      "model": "Mutation set A",
+      "task_id": "positive",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 3,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "model": "Mutation set B",
+      "task_id": "positive",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 4,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 3,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              1
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              8
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              9
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "model": "Equivalent controls",
+      "task_id": "calendar_year",
+      "verdict": "AGREEMENT",
+      "fixtures_passed": 12,
+      "fixtures_total": 12,
+      "first_divergence": null
+    },
+    {
+      "model": "Mutation set A",
+      "task_id": "calendar_year",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 6,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              5
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "model": "Mutation set B",
+      "task_id": "calendar_year",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 6,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              5
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "model": "Equivalent controls",
+      "task_id": "paid_count",
+      "verdict": "AGREEMENT",
+      "fixtures_passed": 12,
+      "fixtures_total": 12,
+      "first_divergence": null
+    },
+    {
+      "model": "Mutation set A",
+      "task_id": "paid_count",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 0,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 2,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              2,
+              0
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              4,
+              0
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "model": "Mutation set B",
+      "task_id": "paid_count",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 0,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 2,
+        "extra": [
+          {
+            "row": [
+              2,
+              1
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              4,
+              1
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              2,
+              0
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              4,
+              0
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "model": "Equivalent controls",
+      "task_id": "name_exact",
+      "verdict": "AGREEMENT",
+      "fixtures_passed": 12,
+      "fixtures_total": 12,
+      "first_divergence": null
+    },
+    {
+      "model": "Mutation set A",
+      "task_id": "name_exact",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 9,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "seed-23",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              10
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "model": "Mutation set B",
+      "task_id": "name_exact",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 7,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 3,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              6
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              9
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "model": "Equivalent controls",
+      "task_id": "refunded_orders",
+      "verdict": "AGREEMENT",
+      "fixtures_passed": 12,
+      "fixtures_total": 12,
+      "first_divergence": null
+    },
+    {
+      "model": "Mutation set A",
+      "task_id": "refunded_orders",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 3,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              10
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "model": "Mutation set B",
+      "task_id": "refunded_orders",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 4,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "model": "Equivalent controls",
+      "task_id": "rare_amount",
+      "verdict": "AGREEMENT",
+      "fixtures_passed": 12,
+      "fixtures_total": 12,
+      "first_divergence": null
+    },
+    {
+      "model": "Mutation set A",
+      "task_id": "rare_amount",
+      "verdict": "AGREEMENT",
+      "fixtures_passed": 12,
+      "fixtures_total": 12,
+      "first_divergence": null
+    },
+    {
+      "model": "Mutation set B",
+      "task_id": "rare_amount",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 4,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 3,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              1
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              8
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              9
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "model": "Equivalent controls",
+      "task_id": "rare_region",
+      "verdict": "AGREEMENT",
+      "fixtures_passed": 12,
+      "fixtures_total": 12,
+      "first_divergence": null
+    },
+    {
+      "model": "Mutation set A",
+      "task_id": "rare_region",
+      "verdict": "AGREEMENT",
+      "fixtures_passed": 12,
+      "fixtures_total": 12,
+      "first_divergence": null
+    },
+    {
+      "model": "Mutation set B",
+      "task_id": "rare_region",
+      "verdict": "MISMATCH",
+      "fixtures_passed": 3,
+      "fixtures_total": 12,
+      "first_divergence": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    }
+  ],
+  "detail": "Agreement is finite-fixture evidence. Cost/latency are supplied metadata, not measured provider prices. Non-evaluated cases are excluded from agreement rate; compare coverage."
+}
