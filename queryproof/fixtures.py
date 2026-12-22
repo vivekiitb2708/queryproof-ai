@@ -46,9 +46,47 @@ FIXTURES = {
 def make_db(name: str) -> sqlite3.Connection:
     db = sqlite3.connect(":memory:")
     db.executescript(SCHEMA)
-    customers, orders, refunds = FIXTURES[name]
+    customers, orders, refunds = (LABEL_WITNESS if name == "label-witness" else
+        FIXTURES[name] if name in FIXTURES else generate_fixture(int(name.removeprefix("seed-"))))
     db.executemany("INSERT INTO customers VALUES (?,?,?,?)", customers)
     db.executemany("INSERT INTO orders VALUES (?,?,?,?,?)", orders)
     db.executemany("INSERT INTO refunds VALUES (?,?,?)", refunds)
     db.commit()
     return db
+
+# Fixed evaluation seeds, separate from the four original hand-authored fixtures.
+# Generated fixtures are reproducible stress examples, not production records.
+STRESS_SEEDS = (11, 23, 47, 71, 101, 149, 211, 307)
+PROFILES = {
+    "standard": tuple(FIXTURES),
+    "expanded": tuple(FIXTURES) + tuple(f"seed-{seed}" for seed in STRESS_SEEDS),
+}
+
+
+def generate_fixture(seed: int):
+    """Synthetic relational instances with referential integrity and dirty-data edges."""
+    from random import Random
+    rng = Random(seed)
+    n = rng.randint(6, 12)
+    names = ["Ada", "ada", "Ada ", "Bo", "Cy", "Éva", "", "Fran"]
+    regions = ["West", "west", "East", "North", "", None]
+    statuses = ["paid", "pending", "cancelled", "refunded", "PAID"]
+    amounts = [None, -20, -1, 0, 1, 5, 25, 99, 100, 101, 200, 999]
+    dates = ["2024-12-31", "2025-01-01", "2025-01-31", "2025-02-01",
+             "2025-02-28", "2025-03-01", "2025-12-31", "2026-01-01"]
+    customers = [(i, rng.choice(names), rng.choice(regions), f"c{i}@invalid.test")
+                 for i in range(1, n + 1)]
+    orders = [(i, rng.choice([None] + list(range(1, n+1))),
+               rng.choice(amounts), rng.choice(statuses), rng.choice(dates))
+              for i in range(1, rng.randint(15, 31))]
+    refunds = [(i, rng.choice(orders)[0], rng.choice([0, 1, 5, 10, 20, 50]))
+               for i in range(1, rng.randint(8, 22))]
+    return customers, orders, refunds
+
+# Label-audit-only fixture: never included in either public verification profile.
+# Rare sentinel cases intentionally expose limitations of finite evaluation.
+LABEL_WITNESS = (
+    [(99, "Zed", "South", "zed@invalid.test"), (1, "Ada", "West", "ada@invalid.test")],
+    [(1000,99,314159,"paid","2027-01-01"), (1001,1,100,"pending","2025-01-01")],
+    [(1,1000,1)],
+)

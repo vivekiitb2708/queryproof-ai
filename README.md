@@ -18,15 +18,16 @@ Evidence-first evaluation · Counterexample analysis · Read-only execution · R
 
 A generated SQL statement can run successfully and still answer the wrong question. A faulty `LEFT JOIN`, duplicate elimination, off-by-one date filter, or NULL-sensitive aggregate may pass one dataset and fail on another. QueryProof checks candidate SQL independently of the model that generated it: execute against intentionally varied, synthetic fixtures and surface concrete evidence when the results disagree.
 
-The first release supports **SQLite on built-in synthetic data**. It uses no model API, credentials, customer data, or external services.
+QueryProof v0.2 supports **SQLite on built-in synthetic data**. It uses no model API, credentials, customer data, or external services.
 
-| Verification capability | Implementation in v0.1 |
+| Verification capability | Implementation in v0.2 |
 |---|---|
-| Execution-based comparison | Candidate vs. trusted reference on four fresh fixture variants |
-| Semantic bug evidence | Result columns, rows, multiplicity and optional row order/column names |
+| Execution-based comparison | Candidate vs. trusted reference on four standard or twelve expanded fixture variants |
+| Semantic bug evidence | Result columns, rows, multiplicity, optional row order/column names, first counterexample and bounded difference preview |
 | Safety controls | SQLite authorizer, read-only connection, known table/column/function policy |
 | Resource control | VM step, deadline, SQL size, result row and approximate output budgets |
-| Reproducibility | 43 labelled synthetic cases, benchmark runner, committed actual summary |
+| Reproducibility | 43 regression pairs + 72 mutation pairs (24 families), multiple baselines and committed results |
+| Process containment | CLI/API worker with parent timeout; Linux resource ceilings where supported |
 | Interfaces | Python library, CLI, local JSON HTTP API, interactive web lab |
 
 ## Quickstart
@@ -49,7 +50,15 @@ python -m queryproof.cli \
   --reference "SELECT COUNT(*) FROM orders"
 ```
 
-The candidate agrees on the base fixture, but disagrees on an edge fixture containing NULL order amounts. The CLI emits structured JSON and exits nonzero on any verdict other than AGREEMENT.
+Use `--profile expanded` for all 12 deterministic fixtures. For example:
+
+```bash
+python -m queryproof.cli --profile expanded \
+  --candidate "SELECT SUM(amount) FROM orders WHERE lower(status)='paid'" \
+  --reference "SELECT SUM(amount) FROM orders WHERE status='paid'"
+```
+
+The COUNT example agrees on the base fixture, but disagrees on an edge fixture containing NULL order amounts. The CLI emits structured JSON and exits nonzero on any verdict other than AGREEMENT.
 
 Or integrate directly into Python:
 
@@ -69,15 +78,18 @@ print(result["verdict"])  # MISMATCH
 flowchart LR
     A[AI-generated SQL] --> C[Verifier]
     B[Trusted reference SQL] --> C
-    C --> D[SQLite authorizer + limits]
+    C --> W[CLI/API isolated worker]
+    W --> D[SQLite authorizer + limits]
     D --> E1[Base]
     D --> E2[Edge cases]
     D --> E3[Shifted data]
     D --> E4[Empty orders]
+    D --> E5[8 seeded stress fixtures, expanded only]
     E1 --> F[Typed result comparison]
     E2 --> F
     E3 --> F
     E4 --> F
+    E5 --> F
     F --> G[Verdict + per-fixture evidence]
     G --> H[Python / CLI / API / Web lab]
 ```
@@ -90,6 +102,7 @@ flowchart LR
 - INVALID: candidate execution or supported-result validation failed.
 - LIMIT: execution or result budget was exceeded.
 - REFERENCE_ERROR: the reference could not be evaluated; no comparison verdict is issued.
+- WORKER_ERROR: the subprocess failed to provide a report; do not accept the query.
 
 Column count is always checked. Column labels are ignored unless `match_columns` is enabled. Rows are compared as unordered multisets (bags) by default; choose `ordered` for order-sensitive questions. Integer and exactly equal real values compare equally; no general floating-point tolerance is applied.
 
@@ -108,11 +121,29 @@ Reproduced locally using the included fixtures and labels, not a third-party lea
 ```bash
 python -m unittest discover -s tests -v
 python -m benchmarks.run --check
-# Regenerate the result summary and recorded demo evidence:
+# Compare the four evaluation methods and verify recorded evidence:
+python -m benchmarks.experiment --check
+python -m benchmarks.demo --check
+# Regenerate measured results and recording:
 python -m benchmarks.run --write
+python -m benchmarks.experiment --write
+python -m benchmarks.demo --write
 ```
 
 See [dataset card](benchmarks/DATASET.md), [labelled cases](benchmarks/cases.json), and [recorded results](benchmarks/results.json). These are intentionally curated, in-distribution regression cases — **not a measured claim of performance on real-world generated SQL or unseen tasks**.
+
+## v0.2 comparative mutation experiment
+
+A second self-authored benchmark evaluates 72 query pairs over 24 task families: 24 intended equivalent rewrites and 48 intentionally incorrect SQL mutations. All queries execute on the base fixture. The experiment measures rejection of the known non-equivalent pairs, not reported model accuracy.
+
+| Evaluator | Incorrect SQL detected | False acceptance | Correct pairs accepted |
+|---|---:|---:|---:|
+| Successful execution only | 0/48 (0%) | 48 | 24/24 |
+| Compare execution on one fixture | 18/48 (37.5%) | 30 | 24/24 |
+| Standard profile (4 fixtures) | 32/48 (66.7%) | 16 | 24/24 |
+| Expanded profile (12 fixtures) | **46/48 (95.8%)** | **2** | **24/24** |
+
+The expanded profile detects 14 more mutants than standard, a 29.2 percentage-point increase in this experiment. Two rare-value mutants still agree on all evaluation fixtures. Both have explicit counterexamples in a separate label-audit fixture **excluded** from every evaluator; see [experiment report](docs/EXPERIMENT.md) and [per-case records](benchmarks/mutation-results.json). This is intentionally not presented as externally held-out or independent validation.
 
 ## Repository layout
 
@@ -130,10 +161,10 @@ Potential customers include AI evaluation teams, analytics copilots, data platfo
 
 ## Limitations and responsible use
 
-This prototype has no external database adapter, SQL dialect migration, natural-language-to-SQL intent checker, cost optimizer, authentication or production sandbox. Fixture agreement is not mathematical proof; incorrect queries can agree by coincidence, and a flawed reference invalidates the task. SQLite safety controls are defense in depth, not a hardened multi-tenant security boundary. Run only locally on the supplied synthetic data. Do not deploy the HTTP server publicly.
+This prototype has no external database adapter, SQL dialect migration, natural-language-to-SQL intent checker, cost optimizer, authentication or production sandbox. The CLI/API subprocess is defense in depth only; the in-process Python library remains available for trusted local use. Fixture agreement is not mathematical proof; incorrect queries can agree by coincidence, and a flawed reference invalidates the task. SQLite safety controls are defense in depth, not a hardened multi-tenant security boundary. Run only locally on the supplied synthetic data. Do not deploy the HTTP server publicly.
 
 ## Author
 
 Vivek Kumar Verma · IIT Bombay (BS Chemistry) · [GitHub](https://github.com/vivekiitb2708)
 
-Research prototype, v0.1.0. License selection pending.
+Research prototype, v0.2.0. License selection pending.

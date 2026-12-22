@@ -22,3 +22,7 @@ References are presumed correct but may encode the wrong business question. Synt
 3. Report per-family false-positive and false-negative rates plus uncertainty, with held-out results.
 4. Study mutation generation and automatically constructed counterexample fixtures.
 5. Measure performance under a defined workload and isolated process controls.
+
+## v0.2 update
+
+The mutation experiment adds a separate 72-case synthetic corpus and directly contrasts execution-only, single-fixture, standard and expanded verification. The expanded profile detects 46 of 48 known mutants; standard detects 32. The two undetected mutants are retained and have observed counterexamples outside the evaluation profiles. See [EXPERIMENT.md](EXPERIMENT.md) for the full reproducibility protocol and limitations.

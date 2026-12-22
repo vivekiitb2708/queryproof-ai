@@ -1,0 +1,31 @@
+"""Private subprocess entry point; no external database or model access."""
+import json
+import sys
+from .engine import verify
+
+def set_resource_limits():
+    # Linux only: RLIMIT_AS behaves differently on other platforms. Never raise limits.
+    if not sys.platform.startswith("linux"):
+        return "wall_clock_only"
+    try:
+        import resource
+        for name, requested in ((resource.RLIMIT_AS, 384 * 1024 * 1024),
+                                (resource.RLIMIT_CPU, 8),
+                                (resource.RLIMIT_CORE, 0)):
+            soft, hard = resource.getrlimit(name)
+            ceiling = min(v for v in (requested, soft, hard) if v != resource.RLIM_INFINITY)
+            resource.setrlimit(name, (ceiling, ceiling))
+        return "linux_resource_limits"
+    except (OSError, ValueError, ImportError):
+        return "wall_clock_only"
+
+def main():
+    isolation = set_resource_limits()
+    payload = json.load(sys.stdin)
+    result = verify(**payload)
+    result["isolation"] = isolation
+    print(json.dumps(result, allow_nan=False))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

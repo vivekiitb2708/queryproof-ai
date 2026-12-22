@@ -17,3 +17,7 @@ Run both queries on fresh identical fixture instances. Determine the candidate v
 
 ## Limitations and intended use
 This corpus is for developer regression and demonstrations, not competitive ranking of LLMs. No randomized held-out benchmark, human annotation agreement, real production distribution, or model output sampling is included. Labels and engine were developed in the same project; results are susceptible to development-set bias. Agreement on finite fixtures cannot establish equivalence across all databases.
+
+## v0.2 mutation extension
+
+The separate `mutation-cases.json` adds 72 self-authored pairs (24 intent families, 24 intended equivalent controls, 48 intentionally non-equivalent mutants). Fixed seeded stress instances are used by expanded verification, while `label-witness` is reserved for label auditing only. See [EXPERIMENT.md](../docs/EXPERIMENT.md) for label assumptions, baseline protocols, confusion counts, and known misses. No independent or external validation is implied.

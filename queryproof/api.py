@@ -3,7 +3,7 @@ import argparse
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from .engine import verify
+from .isolation import verify_isolated
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BODY = 100_000
@@ -23,9 +23,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            return self._json(200, {"status": "ok", "version": "0.1.0"})
+            return self._json(200, {"status": "ok", "version": "0.2.0"})
         assets = {"/": ("docs/index.html", "text/html; charset=utf-8"),
-                  "/demo-data.json": ("docs/demo-data.json", "application/json")}
+                  "/demo-data.json": ("docs/demo-data.json", "application/json"),
+                  "/experiment-data.json": ("docs/experiment-data.json", "application/json")}
         if self.path in assets:
             name, mime = assets[self.path]
             try:
@@ -48,12 +49,14 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("object required")
             if not all(isinstance(data.get(key), str) for key in ("candidate", "reference")):
                 raise ValueError("candidate and reference must be strings")
+            if data.get("profile", "standard") not in ("standard", "expanded"):
+                raise ValueError("profile must be standard or expanded")
             if any(key in data and type(data[key]) is not bool for key in ("ordered", "match_columns")):
                 raise ValueError("ordered and match_columns must be booleans")
         except (ValueError, UnicodeError, RecursionError) as exc:
             return self._json(400, {"error": str(exc)[:200]})
-        self._json(200, verify(data["candidate"], data["reference"],
-            ordered=data.get("ordered", False), match_columns=data.get("match_columns", False)))
+        self._json(200, verify_isolated(data["candidate"], data["reference"],
+            ordered=data.get("ordered", False), match_columns=data.get("match_columns", False), profile=data.get("profile", "standard")))
 
 def main():
     parser = argparse.ArgumentParser()

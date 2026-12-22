@@ -1,0 +1,3086 @@
+{
+  "dataset": "QueryProof Mutation Suite 72 v0.2",
+  "tasks": 24,
+  "cases": 72,
+  "equivalent": 24,
+  "mutants": 48,
+  "methods": {
+    "execution_only": {
+      "correct": 24,
+      "total": 72,
+      "true_rejection": 0,
+      "false_acceptance": 48,
+      "false_rejection": 0,
+      "true_acceptance": 24,
+      "mutant_detection": 0.0
+    },
+    "single_fixture": {
+      "correct": 42,
+      "total": 72,
+      "true_rejection": 18,
+      "false_acceptance": 30,
+      "false_rejection": 0,
+      "true_acceptance": 24,
+      "mutant_detection": 0.375
+    },
+    "standard": {
+      "correct": 56,
+      "total": 72,
+      "true_rejection": 32,
+      "false_acceptance": 16,
+      "false_rejection": 0,
+      "true_acceptance": 24,
+      "mutant_detection": 0.666667
+    },
+    "expanded": {
+      "correct": 70,
+      "total": 72,
+      "true_rejection": 46,
+      "false_acceptance": 2,
+      "false_rejection": 0,
+      "true_acceptance": 24,
+      "mutant_detection": 0.958333
+    }
+  },
+  "records": [
+    {
+      "id": "QPM-01-1",
+      "family": "count",
+      "intent": "Count every order",
+      "reference": "SELECT COUNT(*) FROM orders",
+      "candidate": "SELECT COUNT(1) FROM orders",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-01-2",
+      "family": "count",
+      "intent": "Count every order",
+      "reference": "SELECT COUNT(*) FROM orders",
+      "candidate": "SELECT COUNT(amount) FROM orders",
+      "mutation": "null_elision",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              5
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              6
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              5
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              6
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-01-3",
+      "family": "count",
+      "intent": "Count every order",
+      "reference": "SELECT COUNT(*) FROM orders",
+      "candidate": "SELECT COUNT(*) FROM orders WHERE status='paid'",
+      "mutation": "filter_insertion",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              3
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              5
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              3
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              5
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-02-1",
+      "family": "paid_total",
+      "intent": "Sum paid amounts, preserving duplicates and exact status",
+      "reference": "SELECT SUM(amount) FROM orders WHERE status='paid'",
+      "candidate": "SELECT SUM(amount) FROM orders WHERE 'paid'=status",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-02-2",
+      "family": "paid_total",
+      "intent": "Sum paid amounts, preserving duplicates and exact status",
+      "reference": "SELECT SUM(amount) FROM orders WHERE status='paid'",
+      "candidate": "SELECT SUM(amount) FROM orders WHERE lower(status)='paid'",
+      "mutation": "case_fold",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              215
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              210
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-02-3",
+      "family": "paid_total",
+      "intent": "Sum paid amounts, preserving duplicates and exact status",
+      "reference": "SELECT SUM(amount) FROM orders WHERE status='paid'",
+      "candidate": "SELECT SUM(DISTINCT amount) FROM orders WHERE status='paid'",
+      "mutation": "deduplication",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              300
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              400
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              300
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              400
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-03-1",
+      "family": "positive",
+      "intent": "Find orders with strictly positive amounts",
+      "reference": "SELECT id FROM orders WHERE amount>0",
+      "candidate": "SELECT id FROM orders WHERE 0<amount",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-03-2",
+      "family": "positive",
+      "intent": "Find orders with strictly positive amounts",
+      "reference": "SELECT id FROM orders WHERE amount>0",
+      "candidate": "SELECT id FROM orders WHERE amount>=0",
+      "mutation": "boundary",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-03-3",
+      "family": "positive",
+      "intent": "Find orders with strictly positive amounts",
+      "reference": "SELECT id FROM orders WHERE amount>0",
+      "candidate": "SELECT id FROM orders WHERE amount<>0",
+      "mutation": "sign",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 3,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              1
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              8
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              9
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-04-1",
+      "family": "region_exact",
+      "intent": "Select customers whose region is exactly West",
+      "reference": "SELECT id FROM customers WHERE region='West'",
+      "candidate": "SELECT id FROM customers WHERE region IN ('West')",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-04-2",
+      "family": "region_exact",
+      "intent": "Select customers whose region is exactly West",
+      "reference": "SELECT id FROM customers WHERE region='West'",
+      "candidate": "SELECT id FROM customers WHERE lower(region)='west'",
+      "mutation": "case_fold",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              2
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-04-3",
+      "family": "region_exact",
+      "intent": "Select customers whose region is exactly West",
+      "reference": "SELECT id FROM customers WHERE region='West'",
+      "candidate": "SELECT id FROM customers WHERE region='West' OR region IS NULL",
+      "mutation": "null_inclusion",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-05-1",
+      "family": "group_region",
+      "intent": "Group customers by region, keeping NULL separate from empty text",
+      "reference": "SELECT region,COUNT(*) FROM customers GROUP BY region",
+      "candidate": "SELECT region,COUNT(id) FROM customers GROUP BY region",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-05-2",
+      "family": "group_region",
+      "intent": "Group customers by region, keeping NULL separate from empty text",
+      "reference": "SELECT region,COUNT(*) FROM customers GROUP BY region",
+      "candidate": "SELECT COALESCE(region,''),COUNT(*) FROM customers GROUP BY COALESCE(region,'')",
+      "mutation": "null_coalescing",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              "",
+              1
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              null,
+              1
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              "",
+              1
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              null,
+              1
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-05-3",
+      "family": "group_region",
+      "intent": "Group customers by region, keeping NULL separate from empty text",
+      "reference": "SELECT region,COUNT(*) FROM customers GROUP BY region",
+      "candidate": "SELECT region,COUNT(*) FROM customers WHERE region<>'' GROUP BY region",
+      "mutation": "filter_insertion",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              null,
+              1
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              null,
+              1
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-06-1",
+      "family": "calendar_year",
+      "intent": "Return order IDs from calendar year 2025 only",
+      "reference": "SELECT id FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2026-01-01'",
+      "candidate": "SELECT id FROM orders WHERE ordered_on BETWEEN '2025-01-01' AND '2025-12-31'",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-06-2",
+      "family": "calendar_year",
+      "intent": "Return order IDs from calendar year 2025 only",
+      "reference": "SELECT id FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2026-01-01'",
+      "candidate": "SELECT id FROM orders WHERE ordered_on>='2025-01-01'",
+      "mutation": "open_range",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              5
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-06-3",
+      "family": "calendar_year",
+      "intent": "Return order IDs from calendar year 2025 only",
+      "reference": "SELECT id FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2026-01-01'",
+      "candidate": "SELECT id FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<='2026-01-01'",
+      "mutation": "boundary",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              5
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-07-1",
+      "family": "january",
+      "intent": "Return all order IDs in January 2025",
+      "reference": "SELECT id FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+      "candidate": "SELECT id FROM orders WHERE ordered_on BETWEEN '2025-01-01' AND '2025-01-31'",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-07-2",
+      "family": "january",
+      "intent": "Return all order IDs in January 2025",
+      "reference": "SELECT id FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+      "candidate": "SELECT id FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<='2025-02-01'",
+      "mutation": "boundary",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              11
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              11
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-07-3",
+      "family": "january",
+      "intent": "Return all order IDs in January 2025",
+      "reference": "SELECT id FROM orders WHERE ordered_on>='2025-01-01' AND ordered_on<'2025-02-01'",
+      "candidate": "SELECT id FROM orders WHERE ordered_on>'2025-01-01' AND ordered_on<'2025-02-01'",
+      "mutation": "boundary",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              10
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              10
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-08-1",
+      "family": "no_orders",
+      "intent": "Identify customers with no orders",
+      "reference": "SELECT id FROM customers WHERE NOT EXISTS(SELECT 1 FROM orders WHERE orders.customer_id=customers.id)",
+      "candidate": "SELECT c.id FROM customers c LEFT JOIN orders o ON c.id=o.customer_id WHERE o.id IS NULL",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-08-2",
+      "family": "no_orders",
+      "intent": "Identify customers with no orders",
+      "reference": "SELECT id FROM customers WHERE NOT EXISTS(SELECT 1 FROM orders WHERE orders.customer_id=customers.id)",
+      "candidate": "SELECT id FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)",
+      "mutation": "null_anti_join",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-08-3",
+      "family": "no_orders",
+      "intent": "Identify customers with no orders",
+      "reference": "SELECT id FROM customers WHERE NOT EXISTS(SELECT 1 FROM orders WHERE orders.customer_id=customers.id)",
+      "candidate": "SELECT id FROM customers WHERE NOT EXISTS(SELECT 1 FROM orders WHERE orders.customer_id=customers.id AND status='paid')",
+      "mutation": "filter_insertion",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              2
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              2
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-09-1",
+      "family": "paid_count",
+      "intent": "Count paid orders per customer including zero counts",
+      "reference": "SELECT c.id,COUNT(o.id) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id AND o.status='paid' GROUP BY c.id",
+      "candidate": "SELECT c.id,(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='paid') FROM customers c",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-09-2",
+      "family": "paid_count",
+      "intent": "Count paid orders per customer including zero counts",
+      "reference": "SELECT c.id,COUNT(o.id) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id AND o.status='paid' GROUP BY c.id",
+      "candidate": "SELECT c.id,COUNT(o.id) FROM customers c JOIN orders o ON c.id=o.customer_id AND o.status='paid' GROUP BY c.id",
+      "mutation": "join_type",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 2,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              2,
+              0
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              4,
+              0
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 2,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              2,
+              0
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              4,
+              0
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-09-3",
+      "family": "paid_count",
+      "intent": "Count paid orders per customer including zero counts",
+      "reference": "SELECT c.id,COUNT(o.id) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id AND o.status='paid' GROUP BY c.id",
+      "candidate": "SELECT c.id,COUNT(*) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id AND o.status='paid' GROUP BY c.id",
+      "mutation": "null_elision",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 2,
+        "extra": [
+          {
+            "row": [
+              2,
+              1
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              4,
+              1
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              2,
+              0
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              4,
+              0
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 2,
+        "extra": [
+          {
+            "row": [
+              2,
+              1
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              4,
+              1
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              2,
+              0
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              4,
+              0
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-10-1",
+      "family": "refund_sum",
+      "intent": "Sum refunds by order",
+      "reference": "SELECT order_id,SUM(amount) FROM refunds GROUP BY order_id",
+      "candidate": "SELECT order_id,SUM(amount) FROM refunds GROUP BY order_id ORDER BY order_id",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-10-2",
+      "family": "refund_sum",
+      "intent": "Sum refunds by order",
+      "reference": "SELECT order_id,SUM(amount) FROM refunds GROUP BY order_id",
+      "candidate": "SELECT order_id,MAX(amount) FROM refunds GROUP BY order_id",
+      "mutation": "wrong_aggregate",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              10,
+              7
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              10,
+              12
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              10,
+              7
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              10,
+              12
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-10-3",
+      "family": "refund_sum",
+      "intent": "Sum refunds by order",
+      "reference": "SELECT order_id,SUM(amount) FROM refunds GROUP BY order_id",
+      "candidate": "SELECT order_id,SUM(DISTINCT amount) FROM refunds GROUP BY order_id",
+      "mutation": "deduplication",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              4,
+              50
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              4,
+              100
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-11-1",
+      "family": "known_region",
+      "intent": "Count customers with a non-NULL region, including empty strings",
+      "reference": "SELECT COUNT(region) FROM customers",
+      "candidate": "SELECT COUNT(*) FROM customers WHERE region IS NOT NULL",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-11-2",
+      "family": "known_region",
+      "intent": "Count customers with a non-NULL region, including empty strings",
+      "reference": "SELECT COUNT(region) FROM customers",
+      "candidate": "SELECT COUNT(*) FROM customers WHERE region<>''",
+      "mutation": "empty_string",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              6
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              8
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-11-3",
+      "family": "known_region",
+      "intent": "Count customers with a non-NULL region, including empty strings",
+      "reference": "SELECT COUNT(region) FROM customers",
+      "candidate": "SELECT COUNT(*) FROM customers",
+      "mutation": "null_inclusion",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              3
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              3
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-12-1",
+      "family": "name_exact",
+      "intent": "Return IDs whose name is exactly Ada",
+      "reference": "SELECT id FROM customers WHERE name='Ada'",
+      "candidate": "SELECT id FROM customers WHERE 'Ada'=name",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-12-2",
+      "family": "name_exact",
+      "intent": "Return IDs whose name is exactly Ada",
+      "reference": "SELECT id FROM customers WHERE name='Ada'",
+      "candidate": "SELECT id FROM customers WHERE lower(name)='ada'",
+      "mutation": "case_fold",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-23",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-23",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              10
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-12-3",
+      "family": "name_exact",
+      "intent": "Return IDs whose name is exactly Ada",
+      "reference": "SELECT id FROM customers WHERE name='Ada'",
+      "candidate": "SELECT id FROM customers WHERE trim(name)='Ada'",
+      "mutation": "trim",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 3,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              6
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              9
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-13-1",
+      "family": "names_unique",
+      "intent": "Return distinct customer names exactly as stored",
+      "reference": "SELECT DISTINCT name FROM customers",
+      "candidate": "SELECT name FROM customers GROUP BY name",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-13-2",
+      "family": "names_unique",
+      "intent": "Return distinct customer names exactly as stored",
+      "reference": "SELECT DISTINCT name FROM customers",
+      "candidate": "SELECT name FROM customers",
+      "mutation": "duplicate_expansion",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              "Ada"
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              "Ada"
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-13-3",
+      "family": "names_unique",
+      "intent": "Return distinct customer names exactly as stored",
+      "reference": "SELECT DISTINCT name FROM customers",
+      "candidate": "SELECT DISTINCT lower(name) FROM customers",
+      "mutation": "case_fold",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 4,
+        "missing_count": 4,
+        "extra": [
+          {
+            "row": [
+              "ada"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "bo"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "cy"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "dee"
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              "Ada"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "Bo"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "Cy"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "Dee"
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 4,
+        "missing_count": 4,
+        "extra": [
+          {
+            "row": [
+              "ada"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "bo"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "cy"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "dee"
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              "Ada"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "Bo"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "Cy"
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "Dee"
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-14-1",
+      "family": "nonnegative",
+      "intent": "Return IDs for orders with amounts at least zero",
+      "reference": "SELECT id FROM orders WHERE amount>=0",
+      "candidate": "SELECT id FROM orders WHERE 0<=amount",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-14-2",
+      "family": "nonnegative",
+      "intent": "Return IDs for orders with amounts at least zero",
+      "reference": "SELECT id FROM orders WHERE amount>=0",
+      "candidate": "SELECT id FROM orders WHERE amount>0",
+      "mutation": "boundary",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-14-3",
+      "family": "nonnegative",
+      "intent": "Return IDs for orders with amounts at least zero",
+      "reference": "SELECT id FROM orders WHERE amount>=0",
+      "candidate": "SELECT id FROM orders WHERE coalesce(amount,0)>=0",
+      "mutation": "null_coalescing",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              12
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              12
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-15-1",
+      "family": "customer_amount",
+      "intent": "Total order amounts by customer_id, including unassigned orders",
+      "reference": "SELECT customer_id,SUM(amount) FROM orders GROUP BY customer_id",
+      "candidate": "SELECT customer_id,SUM(amount) FROM orders GROUP BY customer_id ORDER BY customer_id",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-15-2",
+      "family": "customer_amount",
+      "intent": "Total order amounts by customer_id, including unassigned orders",
+      "reference": "SELECT customer_id,SUM(amount) FROM orders GROUP BY customer_id",
+      "candidate": "SELECT o.customer_id,SUM(o.amount) FROM orders o JOIN customers c ON o.customer_id=c.id GROUP BY o.customer_id",
+      "mutation": "join_type",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              null,
+              50
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              null,
+              50
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-15-3",
+      "family": "customer_amount",
+      "intent": "Total order amounts by customer_id, including unassigned orders",
+      "reference": "SELECT customer_id,SUM(amount) FROM orders GROUP BY customer_id",
+      "candidate": "SELECT customer_id,MAX(amount) FROM orders GROUP BY customer_id",
+      "mutation": "wrong_aggregate",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 2,
+        "extra": [
+          {
+            "row": [
+              1,
+              200
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              3,
+              100
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              1,
+              300
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              3,
+              150
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 2,
+        "extra": [
+          {
+            "row": [
+              1,
+              200
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              3,
+              100
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              1,
+              300
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              3,
+              150
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-16-1",
+      "family": "refunded_orders",
+      "intent": "Return exactly one row per order having any refund",
+      "reference": "SELECT id FROM orders WHERE EXISTS(SELECT 1 FROM refunds WHERE order_id=orders.id)",
+      "candidate": "SELECT DISTINCT o.id FROM orders o JOIN refunds r ON o.id=r.order_id",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-16-2",
+      "family": "refunded_orders",
+      "intent": "Return exactly one row per order having any refund",
+      "reference": "SELECT id FROM orders WHERE EXISTS(SELECT 1 FROM refunds WHERE order_id=orders.id)",
+      "candidate": "SELECT o.id FROM orders o JOIN refunds r ON o.id=r.order_id",
+      "mutation": "join_duplication",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              10
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 0,
+        "extra": [
+          {
+            "row": [
+              10
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "QPM-16-3",
+      "family": "refunded_orders",
+      "intent": "Return exactly one row per order having any refund",
+      "reference": "SELECT id FROM orders WHERE EXISTS(SELECT 1 FROM refunds WHERE order_id=orders.id)",
+      "candidate": "SELECT id FROM orders WHERE EXISTS(SELECT 1 FROM refunds WHERE order_id=orders.id AND amount>0)",
+      "mutation": "filter_insertion",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-17-1",
+      "family": "large_threshold",
+      "intent": "Return IDs of orders with amount at least 100",
+      "reference": "SELECT id FROM orders WHERE amount>=100",
+      "candidate": "SELECT id FROM orders WHERE 100<=amount",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-17-2",
+      "family": "large_threshold",
+      "intent": "Return IDs of orders with amount at least 100",
+      "reference": "SELECT id FROM orders WHERE amount>=100",
+      "candidate": "SELECT id FROM orders WHERE amount>100",
+      "mutation": "boundary",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 2,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              10
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 2,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              10
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-17-3",
+      "family": "large_threshold",
+      "intent": "Return IDs of orders with amount at least 100",
+      "reference": "SELECT id FROM orders WHERE amount>=100",
+      "candidate": "SELECT id FROM orders WHERE amount>=100 AND amount<=200",
+      "mutation": "upper_cap",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-23",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-23",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              20
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-18-1",
+      "family": "order_status",
+      "intent": "Return all statuses other than paid, exactly as stored",
+      "reference": "SELECT id FROM orders WHERE status<>'paid'",
+      "candidate": "SELECT id FROM orders WHERE status NOT IN ('paid')",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-18-2",
+      "family": "order_status",
+      "intent": "Return all statuses other than paid, exactly as stored",
+      "reference": "SELECT id FROM orders WHERE status<>'paid'",
+      "candidate": "SELECT id FROM orders WHERE lower(status)<>'paid'",
+      "mutation": "case_fold",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 3,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              2
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              6
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              8
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-18-3",
+      "family": "order_status",
+      "intent": "Return all statuses other than paid, exactly as stored",
+      "reference": "SELECT id FROM orders WHERE status<>'paid'",
+      "candidate": "SELECT id FROM orders WHERE status IN ('pending','cancelled')",
+      "mutation": "closed_enum",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 6,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              2
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              3
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              6
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              8
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              11
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              14
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-19-1",
+      "family": "range_summary",
+      "intent": "Compute largest order amount, NULL if no orders",
+      "reference": "SELECT MAX(amount) FROM orders",
+      "candidate": "SELECT MAX(amount) FROM orders WHERE amount IS NOT NULL",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-19-2",
+      "family": "range_summary",
+      "intent": "Compute largest order amount, NULL if no orders",
+      "reference": "SELECT MAX(amount) FROM orders",
+      "candidate": "SELECT coalesce(MAX(amount),0) FROM orders",
+      "mutation": "empty_default",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "empty",
+      "first_standard_difference": {
+        "fixture": "empty",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              0
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              null
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "empty",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              0
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              null
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-19-3",
+      "family": "range_summary",
+      "intent": "Compute largest order amount, NULL if no orders",
+      "reference": "SELECT MAX(amount) FROM orders",
+      "candidate": "SELECT MIN(amount) FROM orders",
+      "mutation": "wrong_aggregate",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              50
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              200
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              50
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              200
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-20-1",
+      "family": "top_orders",
+      "intent": "Return highest amount order IDs, breaking ties by increasing ID",
+      "reference": "SELECT id FROM orders WHERE amount IS NOT NULL ORDER BY amount DESC,id ASC LIMIT 3",
+      "candidate": "SELECT id FROM orders WHERE amount IS NOT NULL ORDER BY -amount ASC,id ASC LIMIT 3",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": true,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-20-2",
+      "family": "top_orders",
+      "intent": "Return highest amount order IDs, breaking ties by increasing ID",
+      "reference": "SELECT id FROM orders WHERE amount IS NOT NULL ORDER BY amount DESC,id ASC LIMIT 3",
+      "candidate": "SELECT id FROM orders WHERE amount IS NOT NULL ORDER BY amount DESC,id DESC LIMIT 3",
+      "mutation": "tie_break",
+      "expected": "MISMATCH",
+      "ordered": true,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_order",
+        "index_0based": 1,
+        "candidate": [
+          13
+        ],
+        "reference": [
+          10
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_order",
+        "index_0based": 1,
+        "candidate": [
+          13
+        ],
+        "reference": [
+          10
+        ]
+      }
+    },
+    {
+      "id": "QPM-20-3",
+      "family": "top_orders",
+      "intent": "Return highest amount order IDs, breaking ties by increasing ID",
+      "reference": "SELECT id FROM orders WHERE amount IS NOT NULL ORDER BY amount DESC,id ASC LIMIT 3",
+      "candidate": "SELECT id FROM orders WHERE amount IS NOT NULL ORDER BY amount ASC,id ASC LIMIT 3",
+      "mutation": "wrong_order",
+      "expected": "MISMATCH",
+      "ordered": true,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 2,
+        "extra": [
+          {
+            "row": [
+              14
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              12
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              11
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 2,
+        "missing_count": 2,
+        "extra": [
+          {
+            "row": [
+              14
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              12
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              11
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              13
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-21-1",
+      "family": "status_groups",
+      "intent": "Count each exact status",
+      "reference": "SELECT status,COUNT(*) FROM orders GROUP BY status",
+      "candidate": "SELECT status,COUNT(id) FROM orders GROUP BY status",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-21-2",
+      "family": "status_groups",
+      "intent": "Count each exact status",
+      "reference": "SELECT status,COUNT(*) FROM orders GROUP BY status",
+      "candidate": "SELECT lower(status),COUNT(*) FROM orders GROUP BY lower(status)",
+      "mutation": "case_fold",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 2,
+        "extra": [
+          {
+            "row": [
+              "paid",
+              8
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              "PAID",
+              3
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              "paid",
+              5
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-21-3",
+      "family": "status_groups",
+      "intent": "Count each exact status",
+      "reference": "SELECT status,COUNT(*) FROM orders GROUP BY status",
+      "candidate": "SELECT status,COUNT(amount) FROM orders GROUP BY status",
+      "mutation": "null_elision",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              "paid",
+              4
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              "paid",
+              5
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 1,
+        "missing_count": 1,
+        "extra": [
+          {
+            "row": [
+              "paid",
+              4
+            ],
+            "multiplicity": 1
+          }
+        ],
+        "missing": [
+          {
+            "row": [
+              "paid",
+              5
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-22-1",
+      "family": "unassigned",
+      "intent": "List orders whose customer_id is NULL",
+      "reference": "SELECT id FROM orders WHERE customer_id IS NULL",
+      "candidate": "SELECT id FROM orders WHERE NOT (customer_id IS NOT NULL)",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-22-2",
+      "family": "unassigned",
+      "intent": "List orders whose customer_id is NULL",
+      "reference": "SELECT id FROM orders WHERE customer_id IS NULL",
+      "candidate": "SELECT id FROM orders WHERE customer_id=NULL",
+      "mutation": "null_comparison",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "edges",
+      "first_standard_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              15
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "edges",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              15
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-22-3",
+      "family": "unassigned",
+      "intent": "List orders whose customer_id is NULL",
+      "reference": "SELECT id FROM orders WHERE customer_id IS NULL",
+      "candidate": "SELECT id FROM orders WHERE customer_id IS NULL AND status='paid'",
+      "mutation": "filter_insertion",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "shifted",
+      "first_standard_difference": {
+        "fixture": "shifted",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              25
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "shifted",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              25
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-23-1",
+      "family": "rare_amount",
+      "intent": "Return all order IDs, including rare amounts",
+      "reference": "SELECT id FROM orders",
+      "candidate": "SELECT id FROM orders WHERE id IS NOT NULL",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-23-2",
+      "family": "rare_amount",
+      "intent": "Return all order IDs, including rare amounts",
+      "reference": "SELECT id FROM orders",
+      "candidate": "SELECT id FROM orders WHERE amount IS NULL OR amount<>314159",
+      "mutation": "rare_sentinel",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": "label-witness",
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-23-3",
+      "family": "rare_amount",
+      "intent": "Return all order IDs, including rare amounts",
+      "reference": "SELECT id FROM orders",
+      "candidate": "SELECT id FROM orders WHERE amount IS NULL OR amount>=0",
+      "mutation": "negative_exclusion",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "seed-11",
+      "first_standard_difference": null,
+      "first_expanded_difference": {
+        "fixture": "seed-11",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 3,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              1
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              8
+            ],
+            "multiplicity": 1
+          },
+          {
+            "row": [
+              9
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "QPM-24-1",
+      "family": "rare_region",
+      "intent": "Return all customer IDs, including customers in rare regions",
+      "reference": "SELECT id FROM customers",
+      "candidate": "SELECT id FROM customers WHERE id IS NOT NULL",
+      "mutation": "equivalent",
+      "expected": "AGREEMENT",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": null,
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-24-2",
+      "family": "rare_region",
+      "intent": "Return all customer IDs, including customers in rare regions",
+      "reference": "SELECT id FROM customers",
+      "candidate": "SELECT id FROM customers WHERE region IS NULL OR region<>'South'",
+      "mutation": "rare_sentinel",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "AGREEMENT",
+        "standard": "AGREEMENT",
+        "expanded": "AGREEMENT"
+      },
+      "label_audit_witness": "label-witness",
+      "first_standard_difference": null,
+      "first_expanded_difference": null
+    },
+    {
+      "id": "QPM-24-3",
+      "family": "rare_region",
+      "intent": "Return all customer IDs, including customers in rare regions",
+      "reference": "SELECT id FROM customers",
+      "candidate": "SELECT id FROM customers WHERE region IS NOT NULL",
+      "mutation": "null_elision",
+      "expected": "MISMATCH",
+      "ordered": false,
+      "match_columns": false,
+      "predictions": {
+        "execution_only": "AGREEMENT",
+        "single_fixture": "MISMATCH",
+        "standard": "MISMATCH",
+        "expanded": "MISMATCH"
+      },
+      "label_audit_witness": "base",
+      "first_standard_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          }
+        ]
+      },
+      "first_expanded_difference": {
+        "fixture": "base",
+        "kind": "row_multiplicity",
+        "extra_count": 0,
+        "missing_count": 1,
+        "extra": [],
+        "missing": [
+          {
+            "row": [
+              4
+            ],
+            "multiplicity": 1
+          }
+        ]
+      }
+    }
+  ]
+}

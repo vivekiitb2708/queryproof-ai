@@ -35,8 +35,16 @@ class APITests(unittest.TestCase):
         self.assertEqual(report["verdict"],"MISMATCH")
         self.assertEqual(report["fixtures_total"],4)
 
+    def test_expanded(self):
+        report = self.post({"candidate":"SELECT SUM(amount) FROM orders WHERE lower(status)='paid'",
+            "reference":"SELECT SUM(amount) FROM orders WHERE status='paid'", "profile":"expanded"})
+        self.assertEqual(report["verdict"],"MISMATCH")
+        self.assertEqual(report["fixtures_total"],12)
+        self.assertIn(report["isolation"],("linux_resource_limits","wall_clock_only"))
+
     def test_validation(self):
-        for payload in [{}, {"candidate":"SELECT 1","reference":"SELECT 1","ordered":"false"}]:
+        for payload in [{}, {"candidate":"SELECT 1","reference":"SELECT 1","ordered":"false"},
+                         {"candidate":"SELECT 1","reference":"SELECT 1","profile":"bad"}]:
             with self.assertRaises(HTTPError) as err:
                 self.post(payload)
             self.assertEqual(err.exception.code,400)

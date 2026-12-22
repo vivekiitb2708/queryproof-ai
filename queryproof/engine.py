@@ -6,7 +6,7 @@ import math
 import sqlite3
 import time
 from typing import Any
-from .fixtures import FIXTURES, TABLES, make_db
+from .fixtures import PROFILES, TABLES, make_db
 
 MAX_SQL = 12_000
 MAX_ROWS = 1_000
@@ -97,25 +97,70 @@ def _equivalent(candidate: QueryResult, reference: QueryResult, ordered: bool, m
     right = [tuple(map(_cell, row)) for row in reference.rows]
     return left == right if ordered else Counter(left) == Counter(right)
 
-def verify(candidate: str, reference: str, *, ordered: bool = False,
-           match_columns: bool = False) -> dict:
-    """Compare generated SQL with a trusted reference across fixed fixtures.
-    An agreement verdict is evidence, not formal semantic equivalence."""
+def _difference(candidate: QueryResult, reference: QueryResult, ordered: bool,
+                match_columns: bool, max_preview: int = 6) -> dict:
+    """Return diagnostic evidence, with bounded preview and exact counts."""
+    if candidate.status != "OK":
+        return {"kind": "execution", "status": candidate.status, "detail": candidate.detail}
+    if len(candidate.columns) != len(reference.columns):
+        return {"kind": "column_count", "candidate": len(candidate.columns),
+                "reference": len(reference.columns)}
+    if match_columns and candidate.columns != reference.columns:
+        return {"kind": "column_names", "candidate": candidate.columns,
+                "reference": reference.columns}
+    left = [tuple(map(_cell, row)) for row in candidate.rows]
+    right = [tuple(map(_cell, row)) for row in reference.rows]
+    a, b = Counter(left), Counter(right)
+    extra, missing = a - b, b - a
+    def preview(bag):
+        return [{"row": [item[1] for item in key], "multiplicity": count}
+                for key, count in list(bag.items())[:max_preview]]
+    if extra or missing:
+        return {"kind": "row_multiplicity", "extra_count": sum(extra.values()),
+                "missing_count": sum(missing.values()), "extra": preview(extra),
+                "missing": preview(missing)}
+    if ordered and left != right:
+        i = next(i for i, (a, b) in enumerate(zip(left, right)) if a != b)
+        return {"kind": "row_order", "index_0based": i,
+                "candidate": candidate.rows[i], "reference": reference.rows[i]}
+    return {"kind": "none"}
+
+
+def verify_on(candidate: str, reference: str, *, fixtures: tuple[str, ...],
+              ordered: bool = False, match_columns: bool = False) -> dict:
+    """Evaluate a specific nonempty fixture sequence (used by the baseline experiment)."""
+    if not fixtures or any(name not in PROFILES["expanded"] for name in fixtures):
+        raise ValueError("Unknown or empty fixture sequence")
     evidence = []
-    for fixture in FIXTURES:
+    for fixture in fixtures:
         r = _run(reference, fixture)
         if r.status != "OK":
             return {"verdict": "REFERENCE_ERROR", "fixtures_passed": 0,
-                "fixtures_total": len(FIXTURES), "evidence": [],
+                "fixtures_total": len(fixtures), "evidence": [], "first_divergence": None,
                 "detail": f"Reference failed on {fixture}: {r.status}: {r.detail}"}
         c = _run(candidate, fixture)
         equal = c.status == "OK" and _equivalent(c, r, ordered, match_columns)
         evidence.append({"fixture": fixture, "matches": equal, "candidate": asdict(c),
-                         "reference": asdict(r)})
+                         "reference": asdict(r),
+                         "difference": _difference(c, r, ordered, match_columns)})
     states = {e["candidate"]["status"] for e in evidence}
     verdict = ("UNSAFE" if "UNSAFE" in states else "LIMIT" if "LIMIT" in states else
                "INVALID" if "INVALID" in states else
                "AGREEMENT" if all(e["matches"] for e in evidence) else "MISMATCH")
+    first = next(({"fixture": e["fixture"], **e["difference"]}
+                  for e in evidence if not e["matches"]), None)
     return {"verdict": verdict, "fixtures_passed": sum(e["matches"] for e in evidence),
             "fixtures_total": len(evidence), "evidence": evidence,
+            "first_divergence": first,
             "detail": "Finite synthetic-fixture comparison; not a formal proof or production security boundary."}
+
+
+def verify(candidate: str, reference: str, *, ordered: bool = False,
+           match_columns: bool = False, profile: str = "standard") -> dict:
+    """Compare generated SQL with a trusted reference; profile selects synthetic test fixtures."""
+    if profile not in PROFILES:
+        raise ValueError("profile must be standard or expanded")
+    result = verify_on(candidate, reference, fixtures=PROFILES[profile],
+                       ordered=ordered, match_columns=match_columns)
+    result["profile"] = profile
+    return result

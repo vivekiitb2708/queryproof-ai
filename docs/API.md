@@ -1,4 +1,4 @@
-# Local API contract · v0.1
+# Local API contract · v0.2
 
 ## Start
 ```bash
@@ -14,7 +14,8 @@ Content-Type: application/json. Request body ≤ 100,000 bytes.
   "candidate": "SELECT COUNT(amount) FROM orders",
   "reference": "SELECT COUNT(*) FROM orders",
   "ordered": false,
-  "match_columns": false
+  "match_columns": false,
+  "profile": "expanded"
 }
 ```
 
@@ -25,19 +26,22 @@ curl http://127.0.0.1:8080/v1/verify \
 ```
 
 HTTP 200 reports semantic or policy verdicts, not transport failures. Fields:
-- `verdict`: AGREEMENT, MISMATCH, UNSAFE, LIMIT, INVALID, REFERENCE_ERROR.
+- `verdict`: AGREEMENT, MISMATCH, UNSAFE, LIMIT, INVALID, REFERENCE_ERROR, WORKER_ERROR.
 - `fixtures_passed`, `fixtures_total`: count of matching fixtures and total fixture count.
 - `evidence`: per-fixture objects with `fixture`, `matches`, `candidate`, and `reference`.
 - Each candidate/reference output has `status`, `columns`, `rows`, and `detail`.
-- `detail`: scope note or reference error.
+- `profile`: standard (default, 4 fixtures) or expanded (12 fixtures).
+- `first_divergence`: first failing fixture and structured difference, or null. Each evidence object also includes `difference`: execution, column_count, column_names, row_multiplicity (exact counts and up to 6 unique extra/missing rows), row_order or none.
+- `isolation`: worker's Linux resource limits or wall-clock-only mode when a report was returned.
+- `detail`: scope note or error.
 
 If a reference fails, evaluation is invalidated; evidence is empty and fixtures_passed is zero. HTTP 400 indicates malformed inputs, 413 invalid body length, 415 incorrect content type, 404 unknown route.
 
 ## GET /health
-Returns {"status":"ok","version":"0.1.0"}.
+Returns {"status":"ok","version":"0.2.0"}.
 
 ## GET /
 Interactive lab. A source checkout is required to serve demo assets. 
 
 ## Safety notes
-The only database is a new synthetic, in-memory SQLite database per execution. Syntactically valid SELECT statements may still be denied if they reference restricted resources. No extensions are enabled. Deadline checks are cooperative; limits are not OS isolation. Do not expose this API to untrusted network traffic.
+The only database is a new synthetic, in-memory SQLite database per execution. Syntactically valid SELECT statements may still be denied if they reference restricted resources. No extensions are enabled. The worker adds a parent-enforced 12-second wall-clock deadline and attempts to apply 384 MiB address-space, 8 CPU-second and zero core-dump ceilings on Linux. On unsupported platforms, only the wall-clock deadline and SQLite controls apply. There is no network/filesystem namespace, privilege separation or production sandbox. Do not expose this API to untrusted network traffic.

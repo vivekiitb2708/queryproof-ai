@@ -37,10 +37,6 @@ def main():
             print(f'{r["id"]}: expected {r["expected"]}, got {r["actual"]}')
     if args.write:
         (ROOT/"benchmarks/results.json").write_text(json.dumps(summary, indent=2)+"\n")
-        # Demo uses measured outputs, not a simulated evaluator. Include representative cases.
-        selected = {"QP-001","QP-010","QP-016","QP-024","QP-025","QP-032","QP-033","QP-040"}
-        demo = {**summary, "cases": [r for r in result["cases"] if r["id"] in selected]}
-        (ROOT/"docs/demo-data.json").write_text(json.dumps(demo, separators=(",", ":"))+"\n")
     if args.check:
         recorded = json.loads((ROOT/"benchmarks/results.json").read_text())
         if summary != recorded:

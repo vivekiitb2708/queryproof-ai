@@ -5,12 +5,15 @@
 - Original synthetic benchmark and measured regression results
 - Interactive lab and technical documentation
 
-## v0.2 — quality and coverage
-- Independent held-out evaluation, mutation testing, parser-based dialect validation
-- Container/process-level isolation and resource measurement
-- Explain plans, query-shape warnings, deterministic fixture generation
-- Published CI results and deployed static lab
+## v0.2 — quality and coverage (implemented)
+- Reproducible 72-case mutation experiment with 4 comparative baselines, per-case labels and counterexamples
+- 8 seeded stress fixtures; expanded profile now runs 12 instances
+- Structured row/multiplicity, column and order differences
+- Fresh process for local CLI and API, parent wall timeout and Linux resource ceilings
+- Updated interactive lab and automated benchmark checks
 
+Still pending: independent annotation and externally held-out data, formal dialect parser, query-plan analysis and public Pages deployment.
+ 
 ## v0.3 — enterprise evaluation
 - PostgreSQL adapter in ephemeral test containers, customer-defined fixture import
 - Schema/policy contracts, evaluation pipelines and exportable evidence

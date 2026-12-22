@@ -1,0 +1,45 @@
+{
+  "dataset": "QueryProof Mutation Suite 72 v0.2",
+  "tasks": 24,
+  "cases": 72,
+  "equivalent": 24,
+  "mutants": 48,
+  "methods": {
+    "execution_only": {
+      "correct": 24,
+      "total": 72,
+      "true_rejection": 0,
+      "false_acceptance": 48,
+      "false_rejection": 0,
+      "true_acceptance": 24,
+      "mutant_detection": 0.0
+    },
+    "single_fixture": {
+      "correct": 42,
+      "total": 72,
+      "true_rejection": 18,
+      "false_acceptance": 30,
+      "false_rejection": 0,
+      "true_acceptance": 24,
+      "mutant_detection": 0.375
+    },
+    "standard": {
+      "correct": 56,
+      "total": 72,
+      "true_rejection": 32,
+      "false_acceptance": 16,
+      "false_rejection": 0,
+      "true_acceptance": 24,
+      "mutant_detection": 0.666667
+    },
+    "expanded": {
+      "correct": 70,
+      "total": 72,
+      "true_rejection": 46,
+      "false_acceptance": 2,
+      "false_rejection": 0,
+      "true_acceptance": 24,
+      "mutant_detection": 0.958333
+    }
+  }
+}
