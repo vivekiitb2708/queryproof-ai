@@ -5,6 +5,7 @@ import subprocess
 import sys
 from .fixtures import PROFILES
 from .catalog import validate
+from .schema import read_schema
 
 DEFAULT_TIMEOUT = 12.0
 
@@ -45,3 +46,14 @@ def inspect_isolated(candidate,reference,*,catalog=None,fixture=None,repetitions
     if catalog is not None: validate(catalog)
     return _dispatch(dict(operation="plan",candidate=candidate,reference=reference,
                           catalog=catalog,fixture=fixture,repetitions=repetitions),timeout)
+
+def diff_isolated(old, new, schema, *, timeout=20.0, **options):
+    """Run oddrow.diff.diff in a worker process. Raises SchemaError for a bad schema."""
+    read_schema(schema)
+    report=_dispatch(dict(operation="diff",old=old,new=new,schema=schema,**options),timeout)
+    if "verdict" in report:
+        return report
+    timed_out=report.get("status")=="LIMIT"
+    return {"verdict":"INCONCLUSIVE" if timed_out else "ERROR",
+            "reason":"limit" if timed_out else "checker_failed",
+            "message":report.get("detail","Invalid worker report"),"counterexample":None}

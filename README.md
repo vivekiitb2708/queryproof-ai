@@ -16,6 +16,36 @@ Evidence-first evaluation · Counterexample analysis · Read-only execution · R
 
 > **Renamed:** OddRow was previously QueryProof AI. `import queryproof`, `python -m queryproof.cli` and the `queryproof` command still work and will be removed in 1.0. The repository URL has not changed yet.
 
+## Compare two queries
+
+```bash
+oddrow diff examples/diff/old.sql examples/diff/new.sql --schema examples/diff/schema.sql
+```
+
+Moving a filter from `ON` to `WHERE` looks harmless. OddRow finds one row that shows it is not:
+
+```text
+FAIL: The new query leaves out 1 row that the old query returns.
+
+customers
+  id  name
+  --  ----
+  1   'a'
+
+Empty tables: orders
+
+Old query returns:
+  id  paid_orders
+  --  -----------
+  1   0
+
+New query returns: no rows
+```
+
+It needs only your `CREATE TABLE` text and runs locally in SQLite. A PASS means no difference was found, not that the queries are proven equal. See [verdicts and limits](docs/DIFF.md).
+
+The sections below describe the older `verify` tools, which compare queries on fixed or hand-written data.
+
 ## Why OddRow?
 
 A generated SQL statement can run successfully and still answer the wrong question. A faulty `LEFT JOIN`, duplicate elimination, off-by-one date filter, or NULL-sensitive aggregate may pass one dataset and fail on another. OddRow checks candidate SQL independently of the model that generated it: execute against intentionally varied, synthetic fixtures and surface concrete evidence when the results disagree.
@@ -180,7 +210,7 @@ Potential customers include AI evaluation teams, analytics copilots, data platfo
 
 ## Limitations and responsible use
 
-**Known false passes.** `AGREEMENT` can be wrong today in two ways. Fixes are planned as separate changes:
+**Known false passes in the older commands.** `AGREEMENT` can be wrong in two ways. `oddrow diff` handles both; the older verdicts stay as they are for compatibility:
 
 - A different `ORDER BY` passes unless you use `--ordered`.
 - Two queries that return nothing on every fixture pass, although nothing was tested.

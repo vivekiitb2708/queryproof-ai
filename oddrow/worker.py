@@ -3,14 +3,14 @@ import json
 import sys
 from .engine import verify
 
-def set_resource_limits():
+def set_resource_limits(cpu_seconds=8):
     # Linux only: RLIMIT_AS behaves differently on other platforms. Never raise limits.
     if not sys.platform.startswith("linux"):
         return "wall_clock_only"
     try:
         import resource
         for name, requested in ((resource.RLIMIT_AS, 384 * 1024 * 1024),
-                                (resource.RLIMIT_CPU, 8),
+                                (resource.RLIMIT_CPU, cpu_seconds),
                                 (resource.RLIMIT_CORE, 0)):
             soft, hard = resource.getrlimit(name)
             ceiling = min(v for v in (requested, soft, hard) if v != resource.RLIM_INFINITY)
@@ -20,10 +20,13 @@ def set_resource_limits():
         return "wall_clock_only"
 
 def main():
-    isolation = set_resource_limits()
     payload = json.load(sys.stdin)
     operation=payload.pop("operation","verify")
-    if operation=="plan":
+    isolation = set_resource_limits(20 if operation=="diff" else 8)
+    if operation=="diff":
+        from .diff import diff
+        result=diff(**payload)
+    elif operation=="plan":
         from .plans import compare_plans
         result=compare_plans(**payload)
     elif operation=="verify":

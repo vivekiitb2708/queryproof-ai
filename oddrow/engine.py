@@ -28,7 +28,8 @@ class QueryResult:
 class ResourceLimit(Exception):
     pass
 
-def _run(sql: str, fixture: str, *, factory=make_db, table_policy=TABLES, explain=False) -> QueryResult:
+def _run(sql: str, fixture: str, *, factory=make_db, table_policy=TABLES, explain=False,
+         functions=FUNCTIONS, on_deny=None) -> QueryResult:
     if not isinstance(sql, str) or not sql.strip() or len(sql) > MAX_SQL:
         return QueryResult("INVALID", [], [], "SQL must be nonempty and at most 12,000 characters.")
     db = factory(fixture)
@@ -43,8 +44,10 @@ def _run(sql: str, fixture: str, *, factory=make_db, table_policy=TABLES, explai
             table, column = (arg1 or "").lower(), (arg2 or "").lower()
             if table in table_policy and table_policy[table] and ((database == "main" and column in table_policy[table]) or (arg2 == "" and database in (None, "main"))):
                 return sqlite3.SQLITE_OK
-        if action == sqlite3.SQLITE_FUNCTION and (arg2 or "").lower() in FUNCTIONS:
+        if action == sqlite3.SQLITE_FUNCTION and (arg2 or "").lower() in functions:
             return sqlite3.SQLITE_OK
+        if on_deny:
+            on_deny(action, arg1, arg2)
         denied.append(f"Operation or resource denied: {arg1 or ''} {arg2 or ''}".strip())
         return sqlite3.SQLITE_DENY
     def progress():
