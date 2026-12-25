@@ -6,101 +6,74 @@ the same answer, and that the answer changed from one database to another.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from contextlib import nullcontext
+from dataclasses import dataclass, replace
+from decimal import Decimal
 import math
 import re
-import sqlite3
 import time
 
-from .engine import FUNCTIONS, QueryResult, _cell, _run
-from .generate import Data, find_clues, generate, infer_dates, is_valid, open_database
+from .engine import QueryResult, _cell
+from .engines import DATA_ERROR, ERROR, FAIL, INCONCLUSIVE, PASS, SqliteEngine, Stop
+from .generate import Data, find_clues, infer_dates
 from .schema import Schema, read_schema
-from .tokens import has_top_level_order, reads_a_table, uses_current_time
+from .tokens import has_top_level_order, reads_a_table
 
-PASS, FAIL, INCONCLUSIVE, ERROR = "PASS", "FAIL", "INCONCLUSIVE", "ERROR"
 EXIT_CODES = {PASS: 0, FAIL: 1, INCONCLUSIVE: 2, ERROR: 3}
-SCOPE = ("Tested with generated rows in SQLite. PASS is not proof that the queries are "
-         "equivalent, and other databases can behave differently.")
-
-# Pure functions only. group_concat stays out: its result depends on row order.
-_FUNCTIONS = FUNCTIONS | {"date", "time", "datetime", "julianday", "strftime", "unixepoch",
-    "ceil", "ceiling", "floor", "mod", "sign", "power", "pow", "sqrt", "exp", "ln", "log",
-    "iif", "if", "concat", "concat_ws", "unicode", "char", "hex", "printf", "format",
-    "first_value", "last_value", "nth_value", "ntile", "percent_rank", "cume_dist"}
+ENGINES = ("sqlite", "postgres")
 _ROUNDING = 1e-9
-_SHRINK_SECONDS = 2.0
-
-
-class _Stop(Exception):
-    """The comparison cannot continue; carries the verdict, reason and message."""
 
 
 @dataclass
 class _Pair:
     old: str
     new: str
-    schema: Schema
+    engine: object
     ordered: bool
     tolerance: float
 
-    def _query(self, sql: str, which: str, data: Data, reverse: bool = False) -> QueryResult:
-        denied = []
-        result = _run(sql, "", factory=lambda _: open_database(self.schema, data, reverse=reverse),
-                      table_policy=self.schema.policy, functions=_FUNCTIONS,
-                      on_deny=lambda *what: denied.append(what))
-        if result.status == "OK":
-            return result
-        name = f"The {which} query"
-        if denied:
-            action, table, function = denied[0]
-            if action == sqlite3.SQLITE_FUNCTION:
-                raise _Stop(INCONCLUSIVE, "unsupported", f"{name} uses {function}(), which is not supported yet.")
-            if action == sqlite3.SQLITE_RECURSIVE:
-                raise _Stop(INCONCLUSIVE, "unsupported", f"{name} is recursive, which is not supported yet.")
-            if action == sqlite3.SQLITE_READ:
-                raise _Stop(ERROR, "not_allowed", f"{name} reads '{table}', which is not in the schema.")
-            raise _Stop(ERROR, "not_allowed", f"{name} is not a plain SELECT.")
-        if result.status == "UNSAFE":  # It ran, but returned no table.
-            raise _Stop(ERROR, "not_allowed", f"{name} is not a plain SELECT.")
-        if result.status == "LIMIT":
-            raise _Stop(INCONCLUSIVE, "limit", f"{name} reached the time or size limit.")
-        if "no such function" in result.detail:
-            raise _Stop(INCONCLUSIVE, "unsupported", f"{name} uses a function SQLite does not have: {result.detail}.")
-        raise _Stop(ERROR, f"{which}_query_failed", f"{name} does not run in SQLite: {result.detail}")
-
-    def answers(self, data: Data, reverse: bool = False) -> tuple[QueryResult, QueryResult]:
+    def answers(self, data: Data, layout: int = 0) -> tuple[QueryResult, QueryResult]:
         # The old query goes first, so a broken reference is always reported as one.
-        old = self._query(self.old, "old", data, reverse)
-        return old, self._query(self.new, "new", data, reverse)
+        old = self.engine.query(self.old, "old", data, layout)
+        return old, self.engine.query(self.new, "new", data, layout)
 
     def same(self, a: QueryResult, b: QueryResult, tolerance: float | None = None) -> bool:
         return _same(a, b, self.ordered, self.tolerance if tolerance is None else tolerance)
 
-    def outcome(self, data: Data) -> tuple[str, QueryResult, QueryResult]:
-        """'same', 'different', 'rounding' or 'unstable' for one database."""
+    def outcome(self, data: Data, thorough: bool = False) -> tuple[str, QueryResult, QueryResult]:
+        """'same', 'different', 'rounding', 'unstable' or 'failed' for one database."""
         old, new = self.answers(data)
+        if old.status == DATA_ERROR:
+            return "failed", old, new  # There is no trusted answer to compare with.
         if self.same(old, new):
             return "same", old, new
         # Ties and LIMIT without a full ORDER BY can legally give several answers.
-        # Reading the same rows in the opposite order exposes that.
-        old2, new2 = self.answers(data, reverse=True)
-        if not (self.same(old, old2, _ROUNDING) and self.same(new, new2, _ROUNDING)):
-            return "unstable", old, new
+        # Storing and reading the same rows in another order exposes that.
+        for layout in range(1, self.engine.layouts(data, thorough)):
+            old2, new2 = self.answers(data, layout)
+            if not (self.same(old, old2, _ROUNDING) and self.same(new, new2, _ROUNDING)):
+                return "unstable", old, new
         if self.same(old, new, max(self.tolerance, _ROUNDING)):
             return "rounding", old, new
         return "different", old, new
 
 
+def _key(value):
+    return ("number", value) if isinstance(value, Decimal) else _cell(value)
+
+
 def _close(a, b, tolerance: float) -> bool:
-    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+    if isinstance(a, (int, float, Decimal)) and isinstance(b, (int, float, Decimal)):
         return a == b or math.isclose(a, b, rel_tol=tolerance, abs_tol=tolerance)
     return a == b
 
 
 def _same(a: QueryResult, b: QueryResult, ordered: bool, tolerance: float) -> bool:
+    if a.status != b.status:
+        return False
     if len(a.columns) != len(b.columns) or len(a.rows) != len(b.rows):
         return False
-    left, right = [tuple(map(_cell, r)) for r in a.rows], [tuple(map(_cell, r)) for r in b.rows]
+    left, right = [tuple(map(_key, r)) for r in a.rows], [tuple(map(_key, r)) for r in b.rows]
     if left == right or (not ordered and Counter(left) == Counter(right)):
         return True
     if not tolerance:
@@ -121,7 +94,7 @@ def _same(a: QueryResult, b: QueryResult, ordered: bool, tolerance: float) -> bo
 def _simpler(value):
     if isinstance(value, bool) or value is None:
         return ()
-    if isinstance(value, (int, float)):
+    if isinstance(value, (int, float, Decimal)):
         return tuple(v for v in (1, 0, 2) if v != value) if value not in (0, 1) else ()
     if re.match(r"\d{4}-\d\d", value):
         return ()  # A changed date is rarely easier to read.
@@ -131,11 +104,11 @@ def _simpler(value):
 def _shrink(pair: _Pair, data: Data, deadline: float) -> Data:
     """Remove rows, then simplify values, while the same kind of difference remains."""
     def keeps(candidate: Data) -> bool:
-        if time.monotonic() > deadline or not is_valid(pair.schema, candidate):
+        if time.monotonic() > deadline or not pair.engine.is_valid(candidate):
             return False
         try:
             return pair.outcome(candidate)[0] == "different"
-        except _Stop:
+        except Stop:
             return False
 
     changed = True
@@ -159,10 +132,22 @@ def _shrink(pair: _Pair, data: Data, deadline: float) -> Data:
     return data
 
 
+def _plain(rows) -> list[list]:
+    """Rows as JSON values. Exact decimals keep their digits, as in the v0.4 API."""
+    return [[{"$decimal": str(v)} if isinstance(v, Decimal) else v for v in row] for row in rows]
+
+
+def _answer(result: QueryResult) -> dict:
+    answer = {"columns": result.columns, "rows": _plain(result.rows)}
+    return {**answer, "error": result.detail} if result.status == DATA_ERROR else answer
+
+
 def _describe(old: QueryResult, new: QueryResult) -> str:
+    if new.status == DATA_ERROR:
+        return f"The new query stops with an error where the old query gives an answer: {new.detail}."
     if len(old.columns) != len(new.columns):
         return f"The old query returns {len(old.columns)} column(s) and the new query returns {len(new.columns)}."
-    a, b = Counter(tuple(map(_cell, r)) for r in old.rows), Counter(tuple(map(_cell, r)) for r in new.rows)
+    a, b = Counter(tuple(map(_key, r)) for r in old.rows), Counter(tuple(map(_key, r)) for r in new.rows)
     missing, extra = sum((a - b).values()), sum((b - a).values())
     if not missing and not extra:
         return "Both queries return the same rows in a different order."
@@ -177,10 +162,11 @@ def _describe(old: QueryResult, new: QueryResult) -> str:
 
 def diff(old: str, new: str, schema: str | Schema, *, ordered: bool | None = None,
          tolerance: float = 0.0, datasets: int = 200, seed: int = 0,
-         time_limit: float = 5.0) -> dict:
+         time_limit: float = 5.0, engine: str = "sqlite", time_zone: str = "UTC") -> dict:
     """Compare two SELECT queries on generated data. ``schema`` is CREATE TABLE text.
 
     ``ordered=None`` means row order matters when the old query has a top-level ORDER BY.
+    ``engine="postgres"`` runs both queries in a disposable PostgreSQL 17 server.
     Raises SchemaError if the schema cannot be used.
     """
     if not isinstance(old, str) or not isinstance(new, str):
@@ -189,14 +175,26 @@ def diff(old: str, new: str, schema: str | Schema, *, ordered: bool | None = Non
         raise ValueError("datasets must be between 1 and 10,000")
     if not 0 <= tolerance < math.inf or not 0 < time_limit < math.inf:
         raise ValueError("tolerance and time limit must be finite and not negative")
-    schema = schema if isinstance(schema, Schema) else read_schema(schema)
-    schema, assumptions = infer_dates(schema, old, new)
-    pair = _Pair(old, new, schema, has_top_level_order(old) if ordered is None else ordered, tolerance)
+    if engine not in ENGINES:
+        raise ValueError(f"engine must be one of {', '.join(ENGINES)}")
+    if engine == "postgres":
+        from .pg_engine import open_postgres
+        source = open_postgres(schema.ddl if isinstance(schema, Schema) else schema, time_zone)
+    else:
+        source = nullcontext(SqliteEngine(schema if isinstance(schema, Schema) else read_schema(schema)))
+    with source as chosen:
+        return _compare(chosen, old, new, ordered, tolerance, datasets, seed, time_limit)
+
+
+def _compare(engine, old: str, new: str, ordered: bool | None, tolerance: float,
+             datasets: int, seed: int, time_limit: float) -> dict:
+    engine.schema, assumptions = infer_dates(engine.schema, old, new)
+    pair = _Pair(old, new, engine, has_top_level_order(old) if ordered is None else ordered, tolerance)
     report = {"verdict": "", "reason": "", "message": "", "datasets_requested": datasets,
               "datasets_compared": 0, "datasets_unstable": 0, "seed": seed, "max_rows_per_table": 0,
               "order_checked": pair.ordered, "tolerance": tolerance, "column_names_differ": None,
               "assumptions": assumptions,
-              "engine": f"SQLite {sqlite3.sqlite_version}", "counterexample": None, "scope": SCOPE}
+              "engine": engine.name, "counterexample": None, "scope": engine.scope, **engine.details}
 
     def finish(verdict: str, reason: str, message: str) -> dict:
         report.update(verdict=verdict, reason=reason, message=message)
@@ -204,11 +202,12 @@ def diff(old: str, new: str, schema: str | Schema, *, ordered: bool | None = Non
 
     try:
         for sql, which in ((old, "old"), (new, "new")):
-            if uses_current_time(sql):
-                raise _Stop(INCONCLUSIVE, "unsupported",
+            if engine.changes_by_itself(sql):
+                raise Stop(INCONCLUSIVE, "unsupported",
                             f"The {which} query depends on the current time, so its answer cannot be repeated.")
+        engine.check(old, new)
         return _search(pair, report, finish, datasets, seed, time.monotonic() + time_limit)
-    except _Stop as stop:
+    except Stop as stop:
         return finish(*stop.args)
 
 
@@ -218,23 +217,33 @@ def _search(pair: _Pair, report: dict, finish, datasets: int, seed: int, deadlin
     rounding = False
     for number in range(datasets):
         if time.monotonic() > deadline:
-            raise _Stop(INCONCLUSIVE, "limit", f"Time ran out after {number} of {datasets} databases, "
+            raise Stop(INCONCLUSIVE, "limit", f"Time ran out after {number} of {datasets} databases, "
                                                "with no difference found so far.")
-        data = generate(pair.schema, clues, seed * 1_000_003 + number)
+        data = pair.engine.generate(clues, seed * 1_000_003 + number)
         kind, old, new = pair.outcome(data)
+        if kind == "failed":
+            report["datasets_failed"] += 1
+            continue
         report["column_names_differ"] = old.columns != new.columns
         report["max_rows_per_table"] = max(report["max_rows_per_table"], *map(len, data.values()))
+        if kind == "different":  # Look harder for an open row order before reporting it.
+            kind, old, new = pair.outcome(data, thorough=True)
         if kind == "different":
-            data = _shrink(pair, data, time.monotonic() + _SHRINK_SECONDS)
-            kind, old, new = pair.outcome(data)  # Replay on fresh databases.
+            small = _shrink(pair, data, time.monotonic() + pair.engine.shrink_seconds)
+            if pair.outcome(small, thorough=True)[0] == "different":
+                data = small
+            with pair.engine.fresh() as fresh:  # Replay in a new database.
+                kind, old, new = replace(pair, engine=fresh).outcome(data)
             if kind != "different":
-                raise _Stop(ERROR, "checker_failed", "A difference was found but could not be repeated.")
+                raise Stop(ERROR, "checker_failed", "A difference was found but could not be repeated.")
             report["datasets_compared"] += 1
             report["counterexample"] = {
                 "tables": [{"name": t.name, "columns": [c.name for c in t.columns],
-                            "rows": [list(r) for r in data[t.name]]} for t in pair.schema.tables],
-                "old": {"columns": old.columns, "rows": old.rows},
-                "new": {"columns": new.columns, "rows": new.rows}}
+                            "rows": _plain(data[t.name])} for t in pair.engine.schema.tables],
+                "old": _answer(old), "new": _answer(new)}
+            script = pair.engine.script(data)
+            if script:
+                report["counterexample"]["setup_sql"] = script
             return finish(FAIL, "different", _describe(old, new))
         if kind == "unstable":
             report["datasets_unstable"] += 1
@@ -248,6 +257,9 @@ def _search(pair: _Pair, report: dict, finish, datasets: int, seed: int, deadlin
     if report["datasets_unstable"]:
         return finish(INCONCLUSIVE, "unstable", "The answers differed only where the SQL leaves row order open, "
                       "such as ties or LIMIT without a complete ORDER BY.")
+    if not report["datasets_compared"]:
+        return finish(INCONCLUSIVE, "old_query_failed_on_data", "The old query stopped with an error on "
+                      "every generated database, so there was nothing to compare with.")
     if len(answers_seen) < 2 and reads_a_table(pair.old + " " + pair.new):
         return finish(INCONCLUSIVE, "not_tested", "Both queries gave the same answer every time, whatever "
                       "the data, so the comparison tested nothing.")

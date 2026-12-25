@@ -42,7 +42,14 @@ Old query returns:
 New query returns: no rows
 ```
 
-It needs only your `CREATE TABLE` text and runs locally in SQLite. A PASS means no difference was found, not that the queries are proven equal. See [verdicts and limits](docs/DIFF.md) and the [test on outside query pairs](docs/OUTSIDE-TEST.md), which shows why a PASS should not be trusted for PostgreSQL yet.
+It needs only your `CREATE TABLE` text. A PASS means no difference was found, not that the queries are proven equal. See [verdicts and limits](docs/DIFF.md) and the [test on outside query pairs](docs/OUTSIDE-TEST.md).
+
+| Engine | Setup | Tested version |
+|---|---|---|
+| SQLite (default) | None | The version in your Python |
+| [PostgreSQL](docs/POSTGRES.md), with `--engine postgres` | A disposable local server | PostgreSQL 17 only (17.11) |
+
+Use the engine you deploy on. A PASS in SQLite says little about PostgreSQL.
 
 The sections below describe the older `verify` tools, which compare queries on fixed or hand-written data.
 

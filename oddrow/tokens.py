@@ -54,3 +54,20 @@ def uses_current_time(sql: str) -> bool:
         if kind == "name" and text in _CLOCK_FUNCTIONS and [t for _, t in found[i + 1:i + 3]] == ["(", ")"]:
             return True
     return False
+
+
+_PG_CLOCK_NAMES = {"LOCALTIME", "LOCALTIMESTAMP", "NOW", "CLOCK_TIMESTAMP", "STATEMENT_TIMESTAMP",
+                   "TRANSACTION_TIMESTAMP", "TIMEOFDAY", "RANDOM", "RANDOM_NORMAL", "GEN_RANDOM_UUID", "NEXTVAL"}
+_PG_KEYWORDS = {"LOCALTIME", "LOCALTIMESTAMP"}
+
+
+def uses_current_time_postgres(sql: str) -> bool:
+    """The same question for PostgreSQL, which also has random values and words like 'today'."""
+    found = tokens(sql)
+    for i, (kind, text) in enumerate(found):
+        if kind == "string" and text.strip().lower() in ("today", "tomorrow", "yesterday"):
+            return True
+        if kind == "name" and text in _PG_CLOCK_NAMES and (
+                text in _PG_KEYWORDS or found[i + 1:i + 2] == [("symbol", "(")]):
+            return True
+    return uses_current_time(sql)

@@ -28,6 +28,7 @@ The `reason` field explains INCONCLUSIVE:
 | `unstable` | The answers differed only where SQL leaves row order open, such as ties or `LIMIT` without a complete `ORDER BY` |
 | `rounding` | The answers differed only by tiny decimal rounding. Use `--tolerance` to accept it. |
 | `limit` | Time or size ran out |
+| `old_query_failed_on_data` | PostgreSQL only: the old query stopped with an error on every database |
 
 ## How it works
 
@@ -51,7 +52,7 @@ flowchart LR
 
 ## Limits
 
-- **SQLite only.** Other databases differ in decimal scale, integer division, `CHAR` padding, `LIKE` case, the position of NULL when sorting, and text ordering. A PASS here can be wrong there, and a FAIL can be specific to SQLite.
-- Not covered: recursive queries, `group_concat`, circular foreign keys, generated columns, and binary, JSON, array, interval and range types.
+- **SQLite by default.** For PostgreSQL 17, use `--engine postgres`; see [POSTGRES.md](POSTGRES.md). Databases differ in decimal scale, integer division, `CHAR` padding, `LIKE` case, the position of NULL when sorting, and text ordering. A PASS here can be wrong there, and a FAIL can be specific to SQLite.
+- Not covered in SQLite: recursive queries, `group_concat`, circular foreign keys, generated columns, and binary, JSON, array, interval and range types.
 - A difference that needs many rows, or an exact sum across rows, can be missed.
 - Column names are reported when they differ but do not cause FAIL.

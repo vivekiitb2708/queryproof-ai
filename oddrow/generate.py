@@ -6,8 +6,10 @@ while rows are inserted, so a counterexample can never break the user's own sche
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
+from decimal import Decimal
 from random import Random
 import re
 import sqlite3
@@ -107,6 +109,9 @@ def _pools(column: Column, clues: Clues) -> tuple[list, list]:
         return [0, 1], []
     if kind == "integer":
         return [1, 2, 3, 0, -1, 10], [n for n in clues.numbers if n == int(n)]
+    if kind == "exact":  # PostgreSQL NUMERIC without a scale, where 1.0 and 1.00 differ as text
+        return ([1, Decimal("1.0"), Decimal("1.00"), 2, 0, -1, Decimal("0.1"), Decimal("10.25")],
+                [n if isinstance(n, int) else Decimal(repr(n)) for n in clues.numbers])
     if kind in ("decimal", "real"):
         # Exact in binary, so ordinary sums do not differ through rounding alone.
         return [1, 2, 0, -1, 0.5, 10.25, 100], clues.numbers
@@ -115,13 +120,16 @@ def _pools(column: Column, clues: Clues) -> tuple[list, list]:
     if kind == "timestamp":
         return ([d + " 12:00:00" for d in _ORDINARY_DATES],
                 [d + t for d in clues.dates for t in (" 00:00:00", " 23:59:59")])
+    if kind == "timestamptz":
+        return ([d + " 12:00:00+00" for d in _ORDINARY_DATES],
+                [d + t for d in clues.dates for t in (" 00:00:00+00", " 23:59:59+00")])
     return ["a", "b", "A", "", "c"], clues.texts + clues.dates
 
 
 def _unique_value(column: Column, position: int):
-    if column.kind in ("date", "timestamp"):
+    if column.kind in ("date", "timestamp", "timestamptz"):
         day = (date(2024, 1, 1) + timedelta(days=position)).isoformat()
-        return day if column.kind == "date" else day + " 12:00:00"
+        return day + {"date": "", "timestamp": " 12:00:00", "timestamptz": " 12:00:00+00"}[column.kind]
     return f"k{position}" if column.kind == "text" else position
 
 
@@ -177,44 +185,54 @@ def is_valid(schema: Schema, data: Data) -> bool:
 
 def generate(schema: Schema, clues: Clues, seed: int) -> Data:
     """Return one small, valid database. The same inputs always give the same rows."""
-    rng = Random(seed)
-    data: Data = {}
     db = sqlite3.connect(":memory:")
+
+    def insert(table: Table, values: tuple) -> bool:
+        slots = ",".join("?" * len(values))
+        try:
+            db.execute(f"INSERT INTO {quote(table.name)} VALUES ({slots})", values)
+        except sqlite3.IntegrityError:
+            return False
+        return True
+
     try:
         db.execute("PRAGMA foreign_keys = ON")
         db.executescript(schema.ddl)
-        # Often let columns of one kind share values, so that undeclared joins and IN match.
-        shared: dict[str, list] | None = {} if rng.random() < 0.5 else None
-        for table in schema.tables:
-            size = rng.choice((0, 1, 2, 3, 4, 6, 8))
-            if clues.sizes and rng.random() < 0.3:
-                size = rng.choice(clues.sizes)
-            names = [c.name for c in table.columns]
-            domains = {c.name: _domain(c, clues, rng, shared) for c in table.columns}
-            slots = ",".join("?" * len(names))
-            insert = f"INSERT INTO {quote(table.name)} VALUES ({slots})"
-            rows: list[tuple] = []
-            for position in range(1, size + 1):
-                row = {c.name: _unique_value(c, position) if c.unique and rng.random() < 0.7
-                       else rng.choice(domains[c.name]) for c in table.columns}
-                for key in table.foreign_keys:
-                    parent = next(t for t in schema.tables if t.name == key.parent)
-                    source = rows if key.parent == table.name else data[key.parent]
-                    where = [[c.name for c in parent.columns].index(c) for c in key.parent_columns]
-                    nullable = [c.name for c in table.columns if c.name in key.columns and c.nullable]
-                    if source and not (nullable and rng.random() < 0.2):
-                        chosen = rng.choice(source)
-                        row.update(zip(key.columns, (chosen[i] for i in where)))
-                    elif nullable:
-                        # One NULL switches the whole key off, so the other parts may match nothing.
-                        row[rng.choice(nullable)] = None
-                values = tuple(row[n] for n in names)
-                try:
-                    db.execute(insert, values)
-                except sqlite3.IntegrityError:
-                    continue  # It broke a constraint, so this row is not allowed.
-                rows.append(values)
-            data[table.name] = rows
-        return data
+        return choose_rows(schema, clues, seed, insert)
     finally:
         db.close()
+
+
+def choose_rows(schema: Schema, clues: Clues, seed: int,
+                insert: Callable[[Table, tuple], bool]) -> Data:
+    """Choose rows. ``insert`` stores one and returns False if it breaks a constraint."""
+    rng = Random(seed)
+    data: Data = {}
+    # Often let columns of one kind share values, so that undeclared joins and IN match.
+    shared: dict[str, list] | None = {} if rng.random() < 0.5 else None
+    for table in schema.tables:
+        size = rng.choice((0, 1, 2, 3, 4, 6, 8))
+        if clues.sizes and rng.random() < 0.3:
+            size = rng.choice(clues.sizes)
+        names = [c.name for c in table.columns]
+        domains = {c.name: _domain(c, clues, rng, shared) for c in table.columns}
+        rows: list[tuple] = []
+        for position in range(1, size + 1):
+            row = {c.name: _unique_value(c, position) if c.unique and rng.random() < 0.7
+                   else rng.choice(domains[c.name]) for c in table.columns}
+            for key in table.foreign_keys:
+                parent = next(t for t in schema.tables if t.name == key.parent)
+                source = rows if key.parent == table.name else data[key.parent]
+                where = [[c.name for c in parent.columns].index(c) for c in key.parent_columns]
+                nullable = [c.name for c in table.columns if c.name in key.columns and c.nullable]
+                if source and not (nullable and rng.random() < 0.2):
+                    chosen = rng.choice(source)
+                    row.update(zip(key.columns, (chosen[i] for i in where)))
+                elif nullable:
+                    # One NULL switches the whole key off, so the other parts may match nothing.
+                    row[rng.choice(nullable)] = None
+            values = tuple(row[n] for n in names)
+            if insert(table, values):
+                rows.append(values)
+        data[table.name] = rows
+    return data
