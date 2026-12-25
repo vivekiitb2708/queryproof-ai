@@ -80,7 +80,7 @@ jobs:
       - name: Tests must run, not skip
         run: |
           python -m unittest discover -s tests -p test_pg_engine.py -v 2>&1 | tee pg.log
-          ! grep -q skipped pg.log
+          grep -qx OK pg.log
         shell: bash
       - run: python -m oddrow.cli diff examples/diff/old.sql examples/diff/new.sql --schema examples/diff/schema.sql --engine postgres || test $? -eq 1
   postgres:
