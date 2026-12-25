@@ -42,7 +42,7 @@ Old query returns:
 New query returns: no rows
 ```
 
-It needs only your `CREATE TABLE` text and runs locally in SQLite. A PASS means no difference was found, not that the queries are proven equal. See [verdicts and limits](docs/DIFF.md).
+It needs only your `CREATE TABLE` text and runs locally in SQLite. A PASS means no difference was found, not that the queries are proven equal. See [verdicts and limits](docs/DIFF.md) and the [test on outside query pairs](docs/OUTSIDE-TEST.md), which shows why a PASS should not be trusted for PostgreSQL yet.
 
 The sections below describe the older `verify` tools, which compare queries on fixed or hand-written data.
 
