@@ -1,7 +1,7 @@
 """Read CREATE TABLE text by letting SQLite parse it in an empty in-memory database."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import re
 import sqlite3
 
@@ -40,6 +40,8 @@ class ForeignKey:
     columns: tuple[str, ...]
     parent: str
     parent_columns: tuple[str, ...]
+    # False when SQLite cannot check the key, because its target is not unique.
+    enforced: bool = True
 
 
 @dataclass(frozen=True)
@@ -47,12 +49,21 @@ class Table:
     name: str
     columns: tuple[Column, ...]
     foreign_keys: tuple[ForeignKey, ...] = ()
+    # Every primary key, UNIQUE constraint and plain unique index.
+    unique_sets: tuple[tuple[str, ...], ...] = ()
+    ddl: str = ""
 
 
 @dataclass(frozen=True)
 class Schema:
     ddl: str
     tables: tuple[Table, ...]  # Parents come before children.
+    # Tables that the queries need. The others stay empty.
+    needed: frozenset[str] | None = None
+
+    @property
+    def active(self) -> tuple[Table, ...]:
+        return self.tables if self.needed is None else tuple(t for t in self.tables if t.name in self.needed)
 
     @property
     def policy(self) -> dict[str, set[str]]:
@@ -74,6 +85,13 @@ def _statements(text: str):
             start = match.end()
     if text[start:].strip():
         yield text.count("\n", 0, start) + 1, text[start:]
+
+
+_STATEMENT = re.compile(r"CREATE\s+(?:TABLE|(?:UNIQUE\s+)?INDEX)\b", re.I)
+
+
+def is_index(statement: str) -> bool:
+    return not re.match(r"CREATE\s+TABLE\b", statement, re.I)
 
 
 def _strip_leading(chunk: str) -> tuple[str, int]:
@@ -104,12 +122,17 @@ def _read_table(db, name: str) -> Table:
         raise SchemaError(f"{name}: generated columns are not supported yet")
     if len(info) > MAX_COLUMNS:
         raise SchemaError(f"{name}: at most {MAX_COLUMNS} columns are supported")
-    primary = [row[1] for row in sorted(info, key=lambda r: r[5]) if row[5]]
-    unique = {primary[0]} if len(primary) == 1 else set()
+    primary = tuple(row[1] for row in sorted(info, key=lambda r: r[5]) if row[5])
+    unique_sets = [primary] if primary else []
     for index in db.execute(f"PRAGMA index_list({quote(name)})").fetchall():
-        members = db.execute(f"PRAGMA index_info({quote(index[1])})").fetchall()
-        if index[2] and len(members) == 1:
-            unique.add(members[0][2])
+        members = tuple(m[2] for m in db.execute(f"PRAGMA index_info({quote(index[1])})").fetchall())
+        # Partial and expression indexes are left to SQLite to enforce.
+        if index[2] and not index[4] and None not in members and members not in unique_sets:
+            unique_sets.append(members)
+    unique = {members[0] for members in unique_sets if len(members) == 1}
+    ddl = ";\n".join(r[0] for r in db.execute(
+        "SELECT sql FROM sqlite_master WHERE lower(tbl_name) = lower(?) AND sql IS NOT NULL "
+        "ORDER BY type DESC, rowid", (name,))) + ";"
     columns = tuple(Column(row[1], _kind(row[2], f"{name}.{row[1]}"),
                            not (row[3] or row[5] or "SERIAL" in row[2].upper()),
                            row[1] in unique) for row in info)
@@ -125,7 +148,7 @@ def _read_table(db, name: str) -> Table:
             parent_info = db.execute(f"PRAGMA table_info({quote(parent)})").fetchall()
             targets = [r[1] for r in sorted(parent_info, key=lambda r: r[5]) if r[5]]
         keys.append((tuple(r[3] for r in rows), parent, tuple(targets)))
-    return Table(name, columns, tuple(ForeignKey(*key) for key in keys))
+    return Table(name, columns, tuple(ForeignKey(*key) for key in keys), tuple(unique_sets), ddl)
 
 
 def _resolve(tables: list[Table]) -> tuple[Table, ...]:
@@ -143,9 +166,10 @@ def _resolve(tables: list[Table]) -> tuple[Table, ...]:
                     or any(c.lower() not in names for c in key.parent_columns)):
                 raise SchemaError(f"{table.name}: its foreign key to '{parent.name}' "
                                   "does not match that table's columns")
-            keys.append(ForeignKey(key.columns, parent.name,
-                                   tuple(names[c.lower()] for c in key.parent_columns)))
-        resolved.append(Table(table.name, table.columns, tuple(keys)))
+            target = tuple(names[c.lower()] for c in key.parent_columns)
+            enforced = any(set(target) == set(columns) for columns in parent.unique_sets)
+            keys.append(ForeignKey(key.columns, parent.name, target, enforced))
+        resolved.append(replace(table, foreign_keys=tuple(keys)))
     ordered: list[Table] = []
     waiting = resolved
     while waiting:
@@ -175,14 +199,15 @@ def read_schema(text: str) -> Schema:
             line += skipped
             if statement.strip(" \t\r\n;") == "":
                 continue
-            if not re.match(r"CREATE\s+TABLE\b", statement, re.I):
-                raise SchemaError(f"Line {line}: only CREATE TABLE statements are supported")
+            if not _STATEMENT.match(statement):
+                raise SchemaError(f"Line {line}: only CREATE TABLE and CREATE INDEX statements are supported")
             try:
                 db.execute(statement)
             except sqlite3.DatabaseError as exc:
                 reason = ("CREATE TABLE ... AS SELECT is not supported"
                           if "not authorized" in str(exc) else str(exc))
-                raise SchemaError(f"Line {line}: SQLite could not read this table: {reason}") from exc
+                what = "index" if is_index(statement) else "table"
+                raise SchemaError(f"Line {line}: SQLite could not read this {what}: {reason}") from exc
             kept.append(statement.rstrip().rstrip(";") + ";")
         db.set_authorizer(None)
         names = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' "

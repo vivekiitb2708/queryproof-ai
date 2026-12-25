@@ -1,5 +1,6 @@
 import unittest
-from oddrow.generate import find_clues, generate, infer_dates, is_valid, open_database
+from oddrow.generate import (arrange, find_clues, generate, infer_dates, is_valid, limit_to_needed,
+                             open_database)
 from oddrow.schema import read_schema
 from oddrow.tokens import has_top_level_order, reads_a_table, uses_current_time
 
@@ -83,6 +84,37 @@ class GenerateTests(unittest.TestCase):
                  if any(b is None and a not in {r[0] for r in d["p"]} for a, b in d["c"])]
         self.assertTrue(found)
 
+    def test_values_are_tied_to_their_columns(self):
+        schema = read_schema("CREATE TABLE t (city TEXT, year INT, day DATE, n INT); CREATE TABLE u (town TEXT, zip TEXT)")
+        clues = find_clues("""SELECT 1 FROM t JOIN u ON t.city = u.town WHERE t.city = 'Rome' AND 1950 <= year
+            AND strftime('%Y', t.day) = '1987' AND n BETWEEN 4 AND 9 AND u.zip IN ('00118', "00199")
+            AND u.zip LIKE '001%' GROUP BY city HAVING COUNT(*) > 60""", schema=schema)
+        self.assertEqual(clues.exact["city"].texts, ["Rome"])
+        self.assertEqual(clues.exact["year"].numbers, [1950])
+        self.assertEqual(clues.exact["day"].dates, ["1987-01-01"])
+        self.assertEqual(clues.exact["n"].numbers, [4, 9])
+        self.assertEqual(clues.exact["zip"].texts, ["00118", "00199", "001"])
+        self.assertEqual(clues.linked["city"], clues.linked["town"])
+        self.assertEqual(clues.large_sizes, [60, 61])
+
+    def test_only_needed_tables_get_rows(self):
+        schema = limit_to_needed(self.schema, 'SELECT 1 FROM "LINES"')
+        self.assertEqual({t.name for t in schema.active}, {"lines", "orders", "customers"})
+        schema = limit_to_needed(self.schema, "SELECT 1 FROM customers")
+        self.assertFalse(any(generate(schema, find_clues("SELECT 1"), s)["orders"] for s in range(20)))
+
+    def test_keys_that_sqlite_cannot_check_are_still_followed(self):
+        schema = read_schema("CREATE TABLE p (a INT); CREATE TABLE c (x INT NOT NULL REFERENCES p(a))")
+        for seed in range(50):
+            data = generate(schema, find_clues("SELECT 1"), seed)
+            self.assertTrue({r[0] for r in data["c"]} <= {r[0] for r in data["p"]})
+        self.assertFalse(is_valid(schema, {"p": [(1,)], "c": [(2,)]}))
+
+    def test_layouts_only_reorder(self):
+        rows = [(i,) for i in range(5)]
+        self.assertTrue(all(sorted(arrange(rows, n)) == rows for n in range(70)))
+        self.assertEqual({arrange(rows, n)[0] for n in range(9)}, set(rows))
+
     def test_text_dates_are_inferred_and_reported(self):
         schema = read_schema("CREATE TABLE t (day TEXT, note TEXT)")
         inferred, notes = infer_dates(schema, "SELECT 1 FROM t WHERE day BETWEEN '2025-01-01' AND '2025-02-01'")
@@ -92,7 +124,7 @@ class GenerateTests(unittest.TestCase):
 
     def test_reverse_keeps_the_same_rows(self):
         data = {"customers": [(1, "a", None), (2, "b", None)]}
-        db = open_database(self.schema, data, reverse=True)
+        db = open_database(self.schema, data, 1)
         self.addCleanup(db.close)
         self.assertEqual(db.execute("SELECT id FROM customers").fetchall(), [(2,), (1,)])
 

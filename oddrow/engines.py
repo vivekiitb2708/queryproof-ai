@@ -5,7 +5,7 @@ from contextlib import contextmanager
 import sqlite3
 
 from .engine import FUNCTIONS, QueryResult, _run
-from .generate import Clues, Data, generate, is_valid, open_database
+from .generate import ROTATIONS, SHUFFLES, Clues, Data, generate, is_valid, open_database
 from .schema import Schema
 from .tokens import uses_current_time
 
@@ -40,11 +40,12 @@ class SqliteEngine:
     def check(self, old: str, new: str) -> None:
         """SQLite reports a broken query on the first database, so nothing is needed here."""
 
-    def generate(self, clues: Clues, seed: int) -> Data:
-        return generate(self.schema, clues, seed)
+    def generate(self, clues: Clues, seed: int, stretch: bool = False) -> Data:
+        return generate(self.schema, clues, seed, stretch)
 
     def layouts(self, data: Data, thorough: bool) -> int:
-        return 2  # As generated, and reversed
+        """As generated, reversed, then rotated until every row has been first, then shuffled."""
+        return 1 + ROTATIONS + (SHUFFLES if thorough else 0)
 
     def is_valid(self, data: Data) -> bool:
         return is_valid(self.schema, data)
@@ -58,7 +59,7 @@ class SqliteEngine:
 
     def query(self, sql: str, which: str, data: Data, layout: int = 0) -> QueryResult:
         denied = []
-        result = _run(sql, "", factory=lambda _: open_database(self.schema, data, reverse=bool(layout)),
+        result = _run(sql, "", factory=lambda _: open_database(self.schema, data, layout),
                       table_policy=self.schema.policy, functions=_FUNCTIONS,
                       on_deny=lambda *what: denied.append(what))
         if result.status == "OK":

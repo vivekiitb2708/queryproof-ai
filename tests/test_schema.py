@@ -29,6 +29,18 @@ class SchemaTests(unittest.TestCase):
         table = read_schema("CREATE TABLE t (a INT, b INT, PRIMARY KEY (a, b))").tables[0]
         self.assertFalse(any(c.unique or c.nullable for c in table.columns))
 
+    def test_indexes(self):
+        table = read_schema("""CREATE TABLE t (a INT, b INT, s TEXT);
+            CREATE UNIQUE INDEX i1 ON t (a); CREATE UNIQUE INDEX i2 ON t (b, s); CREATE INDEX i3 ON t (s);
+            CREATE UNIQUE INDEX i4 ON t (b) WHERE a > 0; CREATE UNIQUE INDEX i5 ON t (lower(s));""").tables[0]
+        self.assertEqual(set(table.unique_sets), {("a",), ("b", "s")})
+        self.assertEqual([c.name for c in table.columns if c.unique], ["a"])
+        self.assertEqual(table.ddl.count("INDEX"), 5)
+
+    def test_key_to_a_column_that_is_not_unique(self):
+        schema = read_schema("CREATE TABLE p (a INT, b INT UNIQUE); CREATE TABLE c (x INT REFERENCES p(a), y INT REFERENCES p(b))")
+        self.assertEqual({k.columns: k.enforced for k in schema.tables[1].foreign_keys}, {("x",): False, ("y",): True})
+
     def test_serial_is_never_null(self):
         self.assertFalse(read_schema("CREATE TABLE t (id SERIAL)").tables[0].columns[0].nullable)
 
@@ -40,7 +52,8 @@ class SchemaTests(unittest.TestCase):
         for sql, message in (
             ("", "empty"),
             ("-- nothing", "no CREATE TABLE"),
-            ("CREATE TABLE a (x INT);\n\nDROP TABLE a;", "Line 3: only CREATE TABLE"),
+            ("CREATE TABLE a (x INT);\n\nDROP TABLE a;", "Line 3: only CREATE TABLE and CREATE INDEX"),
+            ("CREATE TABLE a (x INT);\nCREATE INDEX i ON a (nope);", "Line 2: SQLite could not read this index"),
             ("CREATE TABLE a (x INT);\n-- note\nCREATE TABLE b (x INT,,);", "Line 3: SQLite could not"),
             ("CREATE TABLE a AS SELECT 1 AS x", "AS SELECT is not supported"),
             ("CREATE TABLE a (x JSONB)", "a.x: type 'JSONB'"),

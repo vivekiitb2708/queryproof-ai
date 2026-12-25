@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- `oddrow diff` reaches far more differences. Values in the queries are now tied to the columns they are compared with, so one row can meet several exact conditions at once. Larger groups are tried when nothing else changes the answer. The same seed gives different data than before.
+- Schemas can contain `CREATE INDEX` and `CREATE UNIQUE INDEX`.
+- A foreign key to a column that is not unique no longer stops the SQLite engine. The report says that SQLite cannot check it.
+- SQLite now uses the same thorough row-order check as PostgreSQL, so ties are not reported as differences.
+- PostgreSQL: a query that fails only on empty tables, such as `x / COUNT(*)`, is now compared. Runs are about four times faster.
 - Added `oddrow diff --engine postgres`: runs both queries unchanged in a disposable local PostgreSQL 17 server. Any difference is repeated in a second new database. See `docs/POSTGRES.md`. SQLite stays the default, and its results are unchanged.
 - Added `oddrow diff` and `oddrow.diff()`: compare two queries using only `CREATE TABLE` text. It generates and shrinks its own data and answers PASS, FAIL, INCONCLUSIVE or ERROR. See `docs/DIFF.md`.
 - `oddrow diff` does not pass a different `ORDER BY`, or two queries whose answer never changes. The older commands keep their v0.4 verdicts.
