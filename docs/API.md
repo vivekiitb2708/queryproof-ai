@@ -2,7 +2,7 @@
 
 ## Start
 ```bash
-python -m queryproof.api --port 8080
+python -m oddrow.api --port 8080
 ```
 The server binds to 127.0.0.1 only. No accounts, CORS support, or production deployment is implemented.
 
@@ -38,7 +38,7 @@ HTTP 200 reports semantic or policy verdicts, not transport failures. Fields:
 If a reference fails, evaluation is invalidated; evidence is empty and fixtures_passed is zero. HTTP 400 indicates malformed inputs, 413 invalid body length, 415 incorrect content type, 404 unknown route.
 
 ## GET /health
-Returns {"status":"ok","version":"0.4.0"}.
+Returns {"status":"ok","version":"<package version>"}.
 
 ## GET /
 Interactive lab. A source checkout is required to serve demo assets. 

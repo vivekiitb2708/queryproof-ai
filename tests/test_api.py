@@ -4,7 +4,7 @@ import unittest
 from urllib.request import urlopen, Request
 from urllib.error import HTTPError
 from http.server import HTTPServer
-from queryproof.api import Handler
+from oddrow.api import Handler
 
 class APITests(unittest.TestCase):
     @classmethod

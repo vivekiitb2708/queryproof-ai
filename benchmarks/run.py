@@ -3,12 +3,12 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
-from queryproof import verify
+from oddrow import verify
 
 ROOT = Path(__file__).resolve().parents[1]
 
 def run():
-    cases = json.loads((ROOT/"benchmarks/cases.json").read_text())
+    cases = json.loads((ROOT/"benchmarks/cases.json").read_text(encoding="utf-8"))
     rows = []
     for case in cases:
         result = verify(case["candidate"], case["reference"], ordered=case["ordered"],
@@ -38,7 +38,7 @@ def main():
     if args.write:
         (ROOT/"benchmarks/results.json").write_text(json.dumps(summary, indent=2)+"\n")
     if args.check:
-        recorded = json.loads((ROOT/"benchmarks/results.json").read_text())
+        recorded = json.loads((ROOT/"benchmarks/results.json").read_text(encoding="utf-8"))
         if summary != recorded:
             print("Recorded summary differs; investigate before updating.")
             return 1

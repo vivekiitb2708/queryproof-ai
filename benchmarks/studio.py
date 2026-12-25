@@ -2,9 +2,9 @@
 import argparse
 import json
 from pathlib import Path
-from queryproof import verify
-from queryproof.batch import evaluate_batch
-from queryproof.engine import _run
+from oddrow import verify
+from oddrow.batch import evaluate_batch
+from oddrow.engine import _run
 from .mutations import cases
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -45,7 +45,7 @@ def main():
         path.write_text(json.dumps(data,indent=2,allow_nan=False)+"\n")
         (ROOT/"examples/model-submissions.json").write_text(json.dumps(data["batch_input"],indent=2)+"\n")
     if args.check:
-        old=json.loads(path.read_text())
+        old=json.loads(path.read_text(encoding="utf-8"))
         assert old["batch_input"]==data["batch_input"]
         assert old["batch_report"]["models"]==data["batch_report"]["models"]
         assert [(r["task_id"],r["model"],r["verdict"]) for r in old["batch_report"]["records"]]==[(r["task_id"],r["model"],r["verdict"]) for r in data["batch_report"]["records"]]

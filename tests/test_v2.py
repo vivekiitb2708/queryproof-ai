@@ -1,9 +1,9 @@
 import json
 import unittest
-from queryproof import verify
-from queryproof.engine import _run
-from queryproof.fixtures import PROFILES, STRESS_SEEDS, generate_fixture, make_db
-from queryproof.isolation import verify_isolated
+from oddrow import verify
+from oddrow.engine import _run
+from oddrow.fixtures import PROFILES, STRESS_SEEDS, generate_fixture, make_db
+from oddrow.isolation import verify_isolated
 from benchmarks.experiment import evaluate
 
 class V2Tests(unittest.TestCase):

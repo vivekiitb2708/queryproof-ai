@@ -1,6 +1,6 @@
 <div align="center">
 
-# QueryProof AI
+# OddRow
 
 **An independent verification engine for AI-generated SQL.**
 
@@ -14,11 +14,13 @@ Evidence-first evaluation · Counterexample analysis · Read-only execution · R
 
 </div>
 
-## Why QueryProof?
+> **Renamed:** OddRow was previously QueryProof AI. `import queryproof`, `python -m queryproof.cli` and the `queryproof` command still work and will be removed in 1.0. The repository URL has not changed yet.
 
-A generated SQL statement can run successfully and still answer the wrong question. A faulty `LEFT JOIN`, duplicate elimination, off-by-one date filter, or NULL-sensitive aggregate may pass one dataset and fail on another. QueryProof checks candidate SQL independently of the model that generated it: execute against intentionally varied, synthetic fixtures and surface concrete evidence when the results disagree.
+## Why OddRow?
 
-QueryProof v0.4 supports **SQLite on built-in and custom typed synthetic data, plus an optional disposable PostgreSQL lab**. The default SQLite path uses no model API, credentials, customer data or external services; the separate PostgreSQL path uses a disposable local service.
+A generated SQL statement can run successfully and still answer the wrong question. A faulty `LEFT JOIN`, duplicate elimination, off-by-one date filter, or NULL-sensitive aggregate may pass one dataset and fail on another. OddRow checks candidate SQL independently of the model that generated it: execute against intentionally varied, synthetic fixtures and surface concrete evidence when the results disagree.
+
+OddRow v0.4 supports **SQLite on built-in and custom typed synthetic data, plus an optional disposable PostgreSQL lab**. The default SQLite path uses no model API, credentials, customer data or external services; the separate PostgreSQL path uses a disposable local service.
 
 | Verification capability | Implementation in v0.4 |
 |---|---|
@@ -43,8 +45,8 @@ QueryProof v0.4 supports **SQLite on built-in and custom typed synthetic data, p
 - [Commercial landing page source](docs/pilot.html).
 
 ```bash
-python -m queryproof.cli batch examples/model-submissions.json --output runs/example-001
-python -m queryproof.cli plan --candidate "SELECT status, COUNT(*) FROM orders GROUP BY status" --reference "SELECT status, COUNT(id) FROM orders GROUP BY status"
+python -m oddrow.cli batch examples/model-submissions.json --output runs/example-001
+python -m oddrow.cli plan --candidate "SELECT status, COUNT(*) FROM orders GROUP BY status" --reference "SELECT status, COUNT(id) FROM orders GROUP BY status"
 ```
 
 ## Quickstart
@@ -54,7 +56,7 @@ Requires Python 3.11+; the runtime has no third-party dependencies.
 ```bash
 git clone https://github.com/vivekiitb2708/queryproof-ai.git
 cd queryproof-ai
-python -m queryproof.api
+python -m oddrow.api
 ```
 
 Open **http://127.0.0.1:8080** for the live web lab. The browser demo can also be served from `docs/` on GitHub Pages (Settings → Pages → Deploy from a branch → main → /docs); in static mode it displays recorded results for selected cases only, not arbitrary SQL execution.
@@ -62,7 +64,7 @@ Open **http://127.0.0.1:8080** for the live web lab. The browser demo can also b
 Run the command-line verifier:
 
 ```bash
-python -m queryproof.cli \
+python -m oddrow.cli \
   --candidate "SELECT COUNT(amount) FROM orders" \
   --reference "SELECT COUNT(*) FROM orders"
 ```
@@ -70,7 +72,7 @@ python -m queryproof.cli \
 Use `--profile expanded` for all 12 deterministic fixtures. For example:
 
 ```bash
-python -m queryproof.cli --profile expanded \
+python -m oddrow.cli --profile expanded \
   --candidate "SELECT SUM(amount) FROM orders WHERE lower(status)='paid'" \
   --reference "SELECT SUM(amount) FROM orders WHERE status='paid'"
 ```
@@ -80,7 +82,7 @@ The COUNT example agrees on the base fixture, but disagrees on an edge fixture c
 Or integrate directly into Python:
 
 ```python
-from queryproof import verify
+from oddrow import verify
 
 result = verify(
     "SELECT COUNT(amount) FROM orders",
@@ -165,7 +167,7 @@ The expanded profile detects 14 more mutants than standard, a 29.2 percentage-po
 ## Repository layout
 
 ```text
-queryproof/            verifier, fixture factory, CLI, HTTP API
+oddrow/                verifier, fixture factory, CLI, HTTP API
 benchmarks/            synthetic labelled corpus, runner, results
 tests/                 engine and HTTP regression tests
 docs/                  interactive lab, API contract, research, roadmap
@@ -178,10 +180,15 @@ Potential customers include AI evaluation teams, analytics copilots, data platfo
 
 ## Limitations and responsible use
 
+**Known false passes.** `AGREEMENT` can be wrong today in two ways. Fixes are planned as separate changes:
+
+- A different `ORDER BY` passes unless you use `--ordered`.
+- Two queries that return nothing on every fixture pass, although nothing was tested.
+
 This prototype has no production database adapter, natural-language-to-SQL intent checker, cost optimizer, hosted authentication or production sandbox. Optional PostgreSQL support is limited to a disposable localhost synthetic fixture lab. The CLI/API subprocess is defense in depth only; the in-process Python library remains available for trusted local use. Fixture agreement is not mathematical proof; incorrect queries can agree by coincidence, and a flawed reference invalidates the task. SQLite safety controls are defense in depth, not a hardened multi-tenant security boundary. Run only locally on the supplied synthetic data. Do not deploy the HTTP server publicly.
 
 ## Author
 
 Vivek Kumar Verma · IIT Bombay (BS Chemistry) · [GitHub](https://github.com/vivekiitb2708)
 
-Research prototype, v0.4.0. License selection pending.
+Research prototype. Licensed under [Apache 2.0](LICENSE).

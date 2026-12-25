@@ -1,6 +1,6 @@
 import unittest
-from queryproof import verify
-from queryproof.engine import _run
+from oddrow import verify
+from oddrow.engine import _run
 from benchmarks.run import run
 
 class EngineTests(unittest.TestCase):

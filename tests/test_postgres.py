@@ -1,7 +1,7 @@
 import importlib.util
 import os
 import unittest
-from queryproof.postgres import check_query, PolicyError, verify_postgres, run_pg
+from oddrow.postgres import check_query, PolicyError, verify_postgres, run_pg
 
 HAS_DEPS=bool(importlib.util.find_spec("psycopg") and importlib.util.find_spec("pglast"))
 DSN=os.environ.get("QP_PG_READER_DSN")
