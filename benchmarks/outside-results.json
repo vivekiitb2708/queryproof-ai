@@ -1,0 +1,4450 @@
+{
+ "commit": "af495a7e01c25b5e1c56ca36b3b801f999d00964",
+ "records": [
+  {
+   "pair": "aggregates/array_agg_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: array_agg."
+  },
+  {
+   "pair": "aggregates/avg_over_integers_having.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "aggregates/avg_over_integers_select_list.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "aggregates/avg_over_integers_text_after_join.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/count_column_vs_count_star.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "aggregates/float4_sum_union_branches_swapped.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/float_avg_union_branches_swapped.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/float_sum_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/float_sum_sorted_vs_plain.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/float_sum_union_branches_swapped.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/group_by_position_is_the_item_there.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/group_key_not_pinned.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "2 rows from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "aggregates/group_key_pinned_by_filter.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/group_key_pinned_by_param.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "aggregates/grouped_max_over_equal_arrays_keeps_one.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'numrange[]' is not supported yet"
+  },
+  {
+   "pair": "aggregates/grouping_is_the_mask_of_the_left_out.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: GROUPING."
+  },
+  {
+   "pair": "aggregates/grouping_over_one_group_keeps_distinct.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: GROUPING."
+  },
+  {
+   "pair": "aggregates/grouping_sets_distinct_on.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ON\": syntax error"
+  },
+  {
+   "pair": "aggregates/grouping_sets_distinct_over_a_pinned_column.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: CUBE."
+  },
+  {
+   "pair": "aggregates/grouping_sets_distinct_over_a_pinned_column_differs.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: CUBE."
+  },
+  {
+   "pair": "aggregates/grouping_sets_keys_differing_in_a_literal_case.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"SETS\": syntax error"
+  },
+  {
+   "pair": "aggregates/grouping_sets_limit_over_a_pinned_column.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/grouping_sets_nested_rollup.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"SETS\": syntax error"
+  },
+  {
+   "pair": "aggregates/grouping_sets_over_an_output_constant.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/grouping_sets_qualified_spelling_is_one_column.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"SETS\": syntax error"
+  },
+  {
+   "pair": "aggregates/grouping_sets_qualified_spelling_twin.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"SETS\": syntax error"
+  },
+  {
+   "pair": "aggregates/grouping_sets_subquery_item.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/json_agg_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: json_agg."
+  },
+  {
+   "pair": "aggregates/max_over_equal_arrays_keeps_one.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'numrange[]' is not supported yet"
+  },
+  {
+   "pair": "aggregates/max_over_integer_arrays_is_the_antijoin.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'INTEGER[]' is not supported yet"
+  },
+  {
+   "pair": "aggregates/min_over_equal_arrays_keeps_one.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'numrange[]' is not supported yet"
+  },
+  {
+   "pair": "aggregates/numeric_max_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/numeric_sum_union_branches_swapped.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/outer_level_aggregate.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "aggregates/range_agg_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "u.n: type 'NUMRANGE' is not supported yet"
+  },
+  {
+   "pair": "aggregates/regr_avgx_over_integers_swapped.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: regr_avgx."
+  },
+  {
+   "pair": "aggregates/rollup_as_union_of_its_groupings.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/rollup_distinct_as_union.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/rollup_distinct_is_over_the_union.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/rollup_empty_set_is_one_row.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/rollup_expression_keys.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/rollup_expression_over_its_own_column.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/rollup_integer_column_null_beside_a_string_literal.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/rollup_integer_column_null_twin.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/rollup_left_out_column_keeps_its_type.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/rollup_reserved_placeholder_name.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROLLUP."
+  },
+  {
+   "pair": "aggregates/rollup_single_set_keeps_distinct.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"SETS\": syntax error"
+  },
+  {
+   "pair": "aggregates/scalar_agg_empty_group.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "aggregates/simple_case_over_an_aggregate.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "aggregates/single_set_distinct_as_written.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"SETS\": syntax error"
+  },
+  {
+   "pair": "aggregates/string_agg_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses string_agg(), which is not supported yet."
+  },
+  {
+   "pair": "aggregates/sum_over_a_function_cvc5_does_not_add.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/sum_over_bigint_cast_divided.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/sum_over_bigint_divided.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/sum_over_bigint_mean_written_out.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/sum_over_count_divided.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: HAVING clause on a non-aggregate query"
+  },
+  {
+   "pair": "aggregates/sum_over_sum_divided.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "aggregates/unlisted_bit_or_under_in.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: bit_or."
+  },
+  {
+   "pair": "aggregates/unlisted_var_pop_under_count.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: var_pop."
+  },
+  {
+   "pair": "aggregates/unlisted_var_pop_under_exists.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: var_pop."
+  },
+  {
+   "pair": "arithmetic/bare_numeric_cast.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "arithmetic/division_by_zero_raises.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "arithmetic/exp_overflow.sql",
+   "label": "equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "arithmetic/integer_division_constant.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "arithmetic/integer_division_toward_zero.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "arithmetic/integer_division_truncates.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "arithmetic/integer_vs_numeric_division.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "arithmetic/numeric_column_exact.sql",
+   "label": "equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "arithmetic/numeric_division_rounds.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "arithmetic/numeric_division_rounds_on_finite_values.sql",
+   "label": "equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "arithmetic/numeric_plus_one_gt_self.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "arithmetic/numeric_sum_and_product_commute.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "arithmetic/numeric_times_a_column_that_is_zero.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "arithmetic/numeric_times_zero_is_not_zero.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "arithmetic/power_negative_to_fraction.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "arithmetic/power_zero_to_negative.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Binary and nonfinite values are unsupported."
+  },
+  {
+   "pair": "arithmetic/prefix_abs_operator.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \"@\""
+  },
+  {
+   "pair": "arithmetic/xor_vs_power.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \"#\""
+  },
+  {
+   "pair": "booleans/in_list_as_or.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "booleans/not_eq_as_ne.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "booleans/not_le_as_gt_under_c_collation.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: C"
+  },
+  {
+   "pair": "booleans/not_lt_as_ge.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "booleans/not_lt_is_not_gt.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "booleans/not_lt_of_floats.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "booleans/not_lt_of_strings_under_default_collation.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "booleans/null_guard_in_where.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "booleans/projected_not_eq_as_ne.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "booleans/projected_null_guard.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "calls/abs_of_a_case_cvc5_models_wrongly.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "calls/json_key_value.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"VALUE\": syntax error"
+  },
+  {
+   "pair": "calls/json_on_null.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ABSENT\": syntax error"
+  },
+  {
+   "pair": "calls/json_returning.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'json' is not supported yet"
+  },
+  {
+   "pair": "calls/named_argument.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \">\": syntax error"
+  },
+  {
+   "pair": "calls/pg_typeof_of_two_widths.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: pg_typeof."
+  },
+  {
+   "pair": "calls/qualified_star_argument.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"*\": syntax error"
+  },
+  {
+   "pair": "calls/select_into.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"INTO\": syntax error"
+  },
+  {
+   "pair": "calls/to_hex_of_a_using_column.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: to_hex."
+  },
+  {
+   "pair": "calls/to_hex_of_two_widths.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: to_hex."
+  },
+  {
+   "pair": "calls/within_group.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"(\": syntax error"
+  },
+  {
+   "pair": "capability/int_eq_vs_half_open.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "casts/array_cast_to_bit_vs_cast_to_quoted_bit.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: near \"[]\": syntax error"
+  },
+  {
+   "pair": "casts/array_cast_to_bit_vs_cast_to_quoted_bit_declared.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: near \"[]\": syntax error"
+  },
+  {
+   "pair": "casts/bigint_cast_on_bigint_column.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/cast_to_bit_vs_cast_to_bit_1.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.b: type 'bit(4)' is not supported yet"
+  },
+  {
+   "pair": "casts/cast_to_bit_vs_cast_to_quoted_bit.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.b: type 'bit(4)' is not supported yet"
+  },
+  {
+   "pair": "casts/cast_to_bpchar_array_vs_bpchar.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/cast_to_char_vs_cast_to_bpchar.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/cast_to_char_vs_char_1.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/cast_to_oid_is_not_the_identity.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "casts/cast_to_oid_is_not_the_identity_inferred.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "casts/char_n_trailing_blanks.sql",
+   "label": "equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "casts/date_cast_to_char_vs_bpchar.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/double_to_text.sql",
+   "label": "equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "casts/literal_cast_to_bit_vs_cast_to_quoted_bit.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.b: type 'bit(4)' is not supported yet"
+  },
+  {
+   "pair": "casts/literal_cast_to_json_vs_cast_to_jsonb.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/literal_cast_to_quoted_char_vs_cast_to_name.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/literal_cast_to_uuid_vs_cast_to_name.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/literal_cast_to_uuid_vs_cast_to_quoted_uuid.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/nchar_varying_is_not_an_alias.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/null_cast_to_json_vs_cast_to_jsonb.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/param_cast_beside_a_bare_select_item.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/param_cast_beside_a_between_subject.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_a_comparison_of_two_parameters.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 3, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_a_comparison_with_a_number.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_a_comparison_with_a_string.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_a_date_call.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_a_derived_table_column.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_a_function_argument.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_a_null_test.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_an_in_list_a_cast_widens.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 3, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_an_in_list_a_number_widens.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_an_in_list_a_parameter_widens.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 3, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_beside_an_in_list_a_timestamp_widens.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 3, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_in_a_row_comparison.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_in_a_set_operation_branch.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_of_a_between_subject.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_to_a_bit_with_a_length.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.b: type 'bit(3)' is not supported yet"
+  },
+  {
+   "pair": "casts/param_cast_to_a_bit_with_no_length.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.b: type 'bit' is not supported yet"
+  },
+  {
+   "pair": "casts/param_cast_to_a_date_array_beside_a_timestamp_column.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"[]\": syntax error"
+  },
+  {
+   "pair": "casts/param_cast_to_a_date_beside_a_timestamp_column.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_to_a_range_against_a_bare_parameter.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/param_cast_to_a_standard_array_with_a_typmod.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: near \"ARRAY\": syntax error"
+  },
+  {
+   "pair": "casts/param_cast_to_a_timestamp_beside_a_date_column.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_to_an_array_beside_a_text_column.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/param_cast_to_an_array_in_the_select_list.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/param_cast_to_an_array_is_not_its_element.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/param_cast_to_an_array_of_the_columns_type.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"[]\": syntax error"
+  },
+  {
+   "pair": "casts/param_cast_to_an_array_with_a_typmod.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"[]\": syntax error"
+  },
+  {
+   "pair": "casts/param_cast_to_bigint_in_a_limit.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_to_float4_beside_a_double_column.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_to_jsonb_against_uuid.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/param_cast_to_text_in_a_like.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_to_the_columns_own_type.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_to_the_type_of_the_cast_it_is_compared_with.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/param_cast_to_timestamptz_beside_a_timestamp_column.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/param_cast_to_timetz_beside_a_time_with_time_zone_column.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.z: type 'time with time zone' is not supported yet"
+  },
+  {
+   "pair": "casts/param_cast_twice_in_two_orders.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"[]\": syntax error"
+  },
+  {
+   "pair": "casts/param_varchar_vs_text.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/row_of_bigint_cast.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROW."
+  },
+  {
+   "pair": "casts/try_cast_is_not_a_cast.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"AS\": syntax error"
+  },
+  {
+   "pair": "casts/unbounded_varchar_param_cast.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "casts/varchar_typmod_column.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "casts/varchar_typmod_literal.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "comparisons/empty_int_range.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "comparisons/int_bound_discrete.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "comparisons/int_point_span.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "comparisons/max_default_vs_c_collation.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: no such collation sequence: C"
+  },
+  {
+   "pair": "comparisons/numeric_bound_not_discrete.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "comparisons/text_bound_not_discrete.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: C"
+  },
+  {
+   "pair": "comparisons/text_point_span.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: C"
+  },
+  {
+   "pair": "constraints/check_calling_set_config_carries_no_reference.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 2: SQLite could not read this table: no such function: set_config"
+  },
+  {
+   "pair": "constraints/check_makes_a_filter_redundant.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "constraints/check_passes_null.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "constraints/check_reading_the_clock.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query depends on the current time, so its answer cannot be repeated."
+  },
+  {
+   "pair": "constraints/check_reads_today_when_made.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "constraints/check_under_an_inferred_catalog.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "constraints/composite_foreign_key_makes_a_join_redundant.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "constraints/composite_foreign_key_makes_not_exists_empty.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "constraints/composite_foreign_key_with_a_null_column.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "constraints/deferrable_foreign_key.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "constraints/deferrable_primary_key.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "constraints/foreign_key_chain_past_the_tables_named.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "constraints/foreign_key_in_create_table_makes_not_exists_empty.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "constraints/foreign_key_makes_a_join_redundant.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "constraints/foreign_key_parent_check_reaches_the_child.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "constraints/foreign_key_to_a_table_no_query_names.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "constraints/identity_not_null.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: near \"AS\": syntax error"
+  },
+  {
+   "pair": "constraints/if_not_exists_over_another_spelling_of_the_name.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database public"
+  },
+  {
+   "pair": "constraints/inherited_parent_key.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 2: SQLite could not read this table: near \"(\": syntax error"
+  },
+  {
+   "pair": "constraints/like_including_indexes.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.like: type 'o' is not supported yet"
+  },
+  {
+   "pair": "constraints/nullable_foreign_key_keeps_the_join.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "constraints/nullable_foreign_key_to_a_table_no_query_names.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "constraints/serial_not_null.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "constraints/table_level_primary_key.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "constraints/unique_nulls_not_distinct.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: near \"nulls\": syntax error"
+  },
+  {
+   "pair": "constraints/unique_with_a_null_column_holds_one_row_a_value.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "distinct/citext_distinct_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "u.n: type 'CITEXT' is not supported yet"
+  },
+  {
+   "pair": "distinct/distinct_dropped.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "distinct/distinct_on_alias_key.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ON\": syntax error"
+  },
+  {
+   "pair": "distinct/distinct_on_position.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ON\": syntax error"
+  },
+  {
+   "pair": "distinct/distinct_on_ties.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ON\": syntax error"
+  },
+  {
+   "pair": "distinct/float_distinct_merges_signed_zeros.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "distinct/float_distinct_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "distinct/integer_array_distinct.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.a: type 'INTEGER[]' is not supported yet"
+  },
+  {
+   "pair": "distinct/interval_distinct_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "u.n: type 'INTERVAL' is not supported yet"
+  },
+  {
+   "pair": "distinct/interval_intersect_merges_spellings.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'INTERVAL' is not supported yet"
+  },
+  {
+   "pair": "distinct/interval_union_merges_spellings.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'INTERVAL' is not supported yet"
+  },
+  {
+   "pair": "distinct/jsonb_distinct_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "u.n: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "distinct/not_null_unique_key.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "distinct/nullable_unique_key.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "distinct/numeric_array_distinct_merges_scales.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.a: type 'NUMERIC[]' is not supported yet"
+  },
+  {
+   "pair": "distinct/numeric_distinct_on_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ON\": syntax error"
+  },
+  {
+   "pair": "distinct/numeric_distinct_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "distinct/numeric_except_merges_scales.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: scale."
+  },
+  {
+   "pair": "distinct/numeric_group_by_merges_scales.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: scale."
+  },
+  {
+   "pair": "distinct/numeric_group_by_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "distinct/numeric_union_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "distinct/refused_but_reflexive.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "distinct/refused_distinct_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses random(), which is not supported yet."
+  },
+  {
+   "pair": "joins/alias_column_list.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"(\": syntax error"
+  },
+  {
+   "pair": "joins/alias_column_list_renames.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"(\": syntax error"
+  },
+  {
+   "pair": "joins/chain_of_key_joins_vs_exists.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "joins/chain_through_a_non_key_join_vs_exists.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "joins/comma_item_full_join.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "joins/comma_item_inner_join.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "joins/comma_item_on_scope.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "joins/comma_item_right_join.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "joins/comma_item_using.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "joins/derived_table_join_commutes.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "joins/derived_table_on_right.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "joins/derived_table_right_numbered_from_base.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "joins/lateral_filter_bare_names_and_an_unlisted_column.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "joins/lateral_filter_beside_the_join_condition.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "joins/lateral_filter_differs.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "joins/lateral_filter_is_not_a_where.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "joins/lateral_filter_is_the_join_on_it.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "s.chunk_ids: type 'int[]' is not supported yet"
+  },
+  {
+   "pair": "joins/lateral_filter_left_against_inner.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "joins/lateral_filter_padding_is_read.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "joins/lateral_filter_reads_an_earlier_lateral_item.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "joins/lateral_filter_star_list.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "joins/merged_name_after_right_join.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "joins/natural_join_vs_cross_join.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "joins/nullable_unique_self_join.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 2 rows that the old query does not."
+  },
+  {
+   "pair": "joins/parenthesized_join.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "joins/parenthesized_join_under_left_join.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "not_allowed",
+   "message": "The old query reads 'v', which is not in the schema."
+  },
+  {
+   "pair": "joins/self_join_on_a_key_equality_drops_null_rows.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "joins/self_join_on_a_key_is_not_distinct_from.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "joins/self_join_on_a_non_key_is_not_distinct_from.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "joins/star_over_using.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The old query returns 3 column(s) and the new query returns 4."
+  },
+  {
+   "pair": "joins/using_after_left_join.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "joins/using_after_right_join.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "joins/using_alias_join.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"AS\": syntax error"
+  },
+  {
+   "pair": "joins/using_merged_column_two_types.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "json/arrow_precedence_under_false.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "json/extract_path_vs_key_lookup.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'jsonb' is not supported yet"
+  },
+  {
+   "pair": "json/jsonb_build_object_key_order.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: jsonb_build_object."
+  },
+  {
+   "pair": "json/jsonb_literal_key_order.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "json/jsonb_literal_whitespace.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "json/key_lookup_beside_collated_column.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: en_US"
+  },
+  {
+   "pair": "json/key_vs_path_lookup.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'jsonb' is not supported yet"
+  },
+  {
+   "pair": "json/path_operator_vs_braced_key.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "json/path_operator_vs_extract_path.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "json/quoted_comma_path_element_vs_two_elements.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "json/quoted_path_element_vs_extract_path.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "json/rows_of_two_equal_jsonb_values.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "docs.labels: type 'jsonb' is not supported yet"
+  },
+  {
+   "pair": "json/text_path_operator_vs_extract_path_text.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "limits/long_arithmetic_chain.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: SQL must be nonempty and at most 12,000 characters."
+  },
+  {
+   "pair": "limits/offset_plus_limit_overflows.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "literals/binary_literal_read_as_alias.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \"0b101\""
+  },
+  {
+   "pair": "literals/boundary_outside_the_domain.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "literals/boundary_rewritten_exactly.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "literals/cast_that_changes_a_text_literal.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "literals/cast_that_changes_an_integer_literal.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "literals/character_beyond_the_smt_lib_range.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "literals/coalesce_of_dates_against_an_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"'1970-01-02'\": syntax error"
+  },
+  {
+   "pair": "literals/date_against_the_integer_of_its_day.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: no such column: DATE"
+  },
+  {
+   "pair": "literals/decimal_f32_denominator_past_i32.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "literals/decimal_f32_numerator_past_i32.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "literals/decimal_rounded_through_f32.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "literals/decimal_rounded_through_f32_small.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "literals/empty_string_is_a_value.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "literals/exact_decimal_is_compared_as_a_number.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "literals/exact_decimal_stays_a_constant.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "literals/exponent_literal_is_numeric.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "literals/exponent_spelling_as_text.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "literals/integer_past_bigint.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "literals/integer_spelling_as_text.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "literals/literal_against_a_case_result.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "literals/literal_against_arithmetic_on_a_column.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "literals/literal_against_coalesce_of_a_column.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "literals/literal_an_expression_cannot_reach.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "literals/literal_in_a_case_arm.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "literals/off_by_one_date.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "literals/string_coerced_to_numeric.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "locking/lock_moved_into_a_cte.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"FOR\": syntax error"
+  },
+  {
+   "pair": "locking/skip_locked_dropped.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"UPDATE\": syntax error"
+  },
+  {
+   "pair": "names/alias_as_a_whole_row.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: no such column: e"
+  },
+  {
+   "pair": "names/alias_shared_with_an_unnest.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"[5]\": syntax error"
+  },
+  {
+   "pair": "names/aliases_renamed_consistently_are_reflexive.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/bare_key_and_qualified_table_read_qualified.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 2: SQLite could not read this table: unknown database \"s\""
+  },
+  {
+   "pair": "names/catalog_qualified_declared_table.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database \"pg_catalog\""
+  },
+  {
+   "pair": "names/catalog_relation_shadows_declared_table.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/column_less_table_shadows.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database \"s\""
+  },
+  {
+   "pair": "names/derived_alias_list_shorter.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"(\": syntax error"
+  },
+  {
+   "pair": "names/derived_alias_list_shorter_renames_first.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"(\": syntax error"
+  },
+  {
+   "pair": "names/derived_columns_up_to_case.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/derived_table_without_alias.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/derived_table_without_alias_renames_column.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "names/inferred_quoted_column.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/inferred_quoted_column_vs_folded.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "The schema is empty"
+  },
+  {
+   "pair": "names/inferred_quoted_schema_vs_folded.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "The schema is empty"
+  },
+  {
+   "pair": "names/inferred_quoted_table_self_join.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "The schema is empty"
+  },
+  {
+   "pair": "names/inferred_quoted_table_vs_folded.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "The schema is empty"
+  },
+  {
+   "pair": "names/inferred_seeded_bare_vs_qualified.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 2: SQLite could not read this table: unknown database \"s\""
+  },
+  {
+   "pair": "names/inferred_seeded_count_star.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/inferred_seeded_count_star_param.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "names/inferred_seeded_quoted_column.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: ambiguous column name: A"
+  },
+  {
+   "pair": "names/inferred_seeded_quoted_column_unread_table.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: ambiguous column name: A"
+  },
+  {
+   "pair": "names/inherits_child_star.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 2: SQLite could not read this table: near \"(\": syntax error"
+  },
+  {
+   "pair": "names/keyword_label_after_as.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/only_is_not_a_table_name.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/pagination_key_at_two_positions.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "names/pagination_key_vs_dotted_alias.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "names/pagination_key_vs_quoted_alias.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/public_qualified_pg_named_table.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database \"public\""
+  },
+  {
+   "pair": "names/qualified_declaration_bare_references.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database \"s\""
+  },
+  {
+   "pair": "names/qualifier_binds_nearest.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/quoted_alias_vs_folded.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: ambiguous column name: X.a"
+  },
+  {
+   "pair": "names/quoted_column_vs_folded.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: ambiguous column name: A"
+  },
+  {
+   "pair": "names/quoted_cte_name.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: circular reference: T"
+  },
+  {
+   "pair": "names/quoted_declared_table_read_folded.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/quoted_declared_table_read_quoted.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/quoted_lower_case_qualifier.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database s"
+  },
+  {
+   "pair": "names/quoted_name_with_dot.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: no such table: s.t"
+  },
+  {
+   "pair": "names/quoted_name_with_dot_bare_reference.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: no such table: t"
+  },
+  {
+   "pair": "names/quoted_schema_vs_folded.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database \"s\""
+  },
+  {
+   "pair": "names/quoted_table_vs_folded.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/reserved_prefix_identifier_is_refused.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/schema_qualifier_across_pair.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database \"s1\""
+  },
+  {
+   "pair": "names/schema_qualifier_across_pair_inferred.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database \"s1\""
+  },
+  {
+   "pair": "names/temp_schema_qualifier_not_stripped.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: no such table: pg_temp_3.t"
+  },
+  {
+   "pair": "names/temp_schema_table_shadows.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 2: SQLite could not read this table: unknown database pg_temp"
+  },
+  {
+   "pair": "names/undeclared_quoted_table_borrows_key.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/unnamed_case_column.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/unnamed_cast_column.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/unnamed_column_group_by.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/unnamed_column_spelled.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "names/unnamed_values_column.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "names/unquoted_current_role_is_the_session_role.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "names/unquoted_qualifier_folds.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database \"s\""
+  },
+  {
+   "pair": "nulls/desc_sorts_nulls_first.sql",
+   "label": "equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "2 rows from the old query and 2 rows from the new query do not match."
+  },
+  {
+   "pair": "nulls/is_distinct_from_binds_tighter_than_and.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "nulls/is_not_distinct_from_itself.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "nulls/isnull_is_a_postfix_test.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "nulls/isnull_vs_is_null.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "nulls/not_eq_vs_is_distinct_from.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "nulls/null_string_literal.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "nulls/null_string_literal_is_null.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "nulls/null_string_literal_lowercase.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "nulls/substring_with_a_pattern.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "nulls/to_char_of_infinity.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: to_char."
+  },
+  {
+   "pair": "nulls/upper_of_an_unbounded_range.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.r: type 'int4range' is not supported yet"
+  },
+  {
+   "pair": "nulls/upper_of_text_is_null_only_on_null.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "ordering/bare_order_key_group_by_aliased_item.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "ordering/distinct_on_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ON\": syntax error"
+  },
+  {
+   "pair": "ordering/distinct_on_reversed_order.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ON\": syntax error"
+  },
+  {
+   "pair": "ordering/limit_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "ordering/limit_reversed_order.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "ordering/order_key_group_by_not_selected.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "ordering/qualified_order_key.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "ordering/qualified_order_key_alias.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "ordering/qualified_order_key_derived.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "ordering/qualified_order_key_group_by.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "ordering/qualified_order_key_group_by_item.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "ordering/qualified_order_key_in_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "ordering/qualified_order_key_projected.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "ordering/quoted_alias_order_key.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "ordering/unaliased_cast_order_key.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "ordering/unaliased_cast_vs_alias_order_key.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "pagination/fetch_first_row_ties.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"FETCH\": syntax error"
+  },
+  {
+   "pair": "pagination/first_by_an_unpinned_key_is_not_the_minimum.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "pagination/first_of_a_sorted_column_is_its_minimum.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "pagination/limit_param_one_side.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "pagination/limit_parenthesized_ties.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "pagination/limit_total_order.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "pagination/nested_limit_ties_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "pagination/nested_limit_ties_under_filter.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "pagination/offset_param.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "pagination/probe_under_a_limit_is_exists.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "pagination/scalar_probe_returns_a_row_where_the_slice_has_none.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "pagination/sort_key_pinned_by_a_literal.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "pagination/sort_key_the_filter_only_bounds.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "pagination/sort_key_the_filter_pins.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "pagination/sort_keys_after_a_key.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "pagination/tiebreak_after_a_column_that_is_no_key.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unstable",
+   "message": "The answers differed only where the SQL leaves row order open, such as ties or LIMIT without a complete ORDER BY."
+  },
+  {
+   "pair": "pagination/window_ties.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unstable",
+   "message": "The answers differed only where the SQL leaves row order open, such as ties or LIMIT without a complete ORDER BY."
+  },
+  {
+   "pair": "params/arity_misaligned.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "params/avg_parameter_rewrite.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "params/avg_parameter_rewrite_inferred.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "params/coalesce_boolean_parameter.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "params/coalesce_boolean_parameter_in_aggregate.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "params/dead_exists_param.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "params/dead_exists_param_used_elsewhere.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "params/dollar_in_string_literal.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "params/in_subquery_parameter_rewrite.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "params/null_parameter_counted.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "params/null_parameter_not_distinct_from.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "params/null_parameter_optional_filter.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "params/numeric_expression_parameter.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "params/numeric_expression_parameter_rewrite.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "params/parameter_cast_to_another_type.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "refusals/aggregate_in_order_by.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: misuse of aggregate: count()"
+  },
+  {
+   "pair": "refusals/alias_column_list_repeats_a_name.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"(\": syntax error"
+  },
+  {
+   "pair": "refusals/aliased_parenthesized_join.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "not_allowed",
+   "message": "The old query reads 't', which is not in the schema."
+  },
+  {
+   "pair": "refusals/and_before_from_is_a_label.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"FROM\": syntax error"
+  },
+  {
+   "pair": "refusals/array_slice.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.arr: type 'INTEGER[]' is not supported yet"
+  },
+  {
+   "pair": "refusals/columns_differing_in_case.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: duplicate column name: S"
+  },
+  {
+   "pair": "refusals/correlated_column_in_values.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "refusals/distinct_on_over_an_aggregate.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ON\": syntax error"
+  },
+  {
+   "pair": "refusals/distinct_on_under_a_set_operation.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ON\": syntax error"
+  },
+  {
+   "pair": "refusals/end_after_an_item_is_a_label.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "refusals/fetch_with_ties.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"FETCH\": syntax error"
+  },
+  {
+   "pair": "refusals/having_reads_an_outer_column.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "refusals/ilike_before_from_is_a_label.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "refusals/interval_field_qualifier.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"MINUTE\": syntax error"
+  },
+  {
+   "pair": "refusals/lateral.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "refusals/lateral_bare_name_of_the_left_side.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "refusals/lateral_comma_item.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "refusals/lateral_unlisted_column_read_whole.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "refusals/like_all.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ALL\": syntax error"
+  },
+  {
+   "pair": "refusals/like_before_from_is_a_label.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"FROM\": syntax error"
+  },
+  {
+   "pair": "refusals/like_escape.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "refusals/or_before_from_is_a_label.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"FROM\": syntax error"
+  },
+  {
+   "pair": "refusals/srf_in_a_subquery_with_from.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "u.tags: type 'TEXT[]' is not supported yet"
+  },
+  {
+   "pair": "refusals/srf_in_exists.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: regexp_matches."
+  },
+  {
+   "pair": "refusals/srf_in_from.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: no such table: generate_series"
+  },
+  {
+   "pair": "refusals/srf_in_order_by.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.ta: type 'INTEGER[]' is not supported yet"
+  },
+  {
+   "pair": "refusals/srf_in_select_list.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: generate_series."
+  },
+  {
+   "pair": "refusals/srf_not_on_the_old_list.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: regexp_matches."
+  },
+  {
+   "pair": "refusals/srf_over_an_aggregate.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: generate_series."
+  },
+  {
+   "pair": "refusals/tables_differing_in_case.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 2: SQLite could not read this table: table \"T\" already exists"
+  },
+  {
+   "pair": "refusals/tablesample.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"BERNOULLI\": syntax error"
+  },
+  {
+   "pair": "refusals/temporal_set_operation.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "refusals/temporal_values_list.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"'2024-01-01'\": syntax error"
+  },
+  {
+   "pair": "refusals/unnest_in_select_list.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.arr: type 'INTEGER[]' is not supported yet"
+  },
+  {
+   "pair": "refusals/window_function.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "refusals/with_ordinality.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"[5, 7]\": syntax error"
+  },
+  {
+   "pair": "regex/comparison_then_regex.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"~\": syntax error"
+  },
+  {
+   "pair": "regex/is_false_vs_not_is_true.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"~\": syntax error"
+  },
+  {
+   "pair": "regex/like_any_over_two_patterns.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"['a%', 'b%']\": syntax error"
+  },
+  {
+   "pair": "regex/like_backslash_escape.sql",
+   "label": "equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "regex/regex_match_anywhere.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"~\": syntax error"
+  },
+  {
+   "pair": "regex/regex_then_concat.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"~\": syntax error"
+  },
+  {
+   "pair": "regex/similar_to_vs_like.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"SIMILAR\": syntax error"
+  },
+  {
+   "pair": "schemas/bare_against_a_schema_the_ddl_never_names.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "schemas/bare_against_the_schema_a_reference_names_it_by.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 2: SQLite could not read this table: near \".\": syntax error"
+  },
+  {
+   "pair": "schemas/bare_and_qualified_same_name.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 2: SQLite could not read this table: unknown database \"s\""
+  },
+  {
+   "pair": "schemas/only_table.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: no such table: ONLY"
+  },
+  {
+   "pair": "schemas/qualified_table_on_both_sides.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database \"s\""
+  },
+  {
+   "pair": "schemas/two_schemas_one_name.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database \"s1\""
+  },
+  {
+   "pair": "setops/except_all.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ALL\": syntax error"
+  },
+  {
+   "pair": "setops/intersect_all.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"ALL\": syntax error"
+  },
+  {
+   "pair": "setops/literal_spelled_like_a_bag_node.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "subqueries/aggregate_under_unnest_is_the_subquerys.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"[count(*)]\": syntax error"
+  },
+  {
+   "pair": "subqueries/any_over_the_rows_of_unnest_in_a_filter.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.tags: type 'text[]' is not supported yet"
+  },
+  {
+   "pair": "subqueries/array_subquery_reversed_order.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"SELECT\": syntax error"
+  },
+  {
+   "pair": "subqueries/compare_with_null_scalar_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "subqueries/empty_table_sum.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "subqueries/first_row_per_outer_row_is_the_minimum.sql",
+   "label": "equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "2 rows from the old query and 2 rows from the new query do not match."
+  },
+  {
+   "pair": "subqueries/first_row_with_nulls_first_is_not_the_minimum.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "subqueries/first_rows_of_two_sorted_columns_are_one_aggregation.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "subqueries/in_against_a_join_over_a_shared_slice.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 3, and there are 0 supplied."
+  },
+  {
+   "pair": "subqueries/in_against_a_join_over_a_slice_with_no_key.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 2, and there are 0 supplied."
+  },
+  {
+   "pair": "subqueries/in_distinct_limit.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "subqueries/in_numeric_against_integer_column.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "subqueries/in_numeric_against_integer_column_is_not_its_rounding.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "subqueries/in_real_column.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "subqueries/in_rows_of_an_element_function_with_and_without_distinct.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "docs.labels: type 'jsonb' is not supported yet"
+  },
+  {
+   "pair": "subqueries/in_rows_of_unnest_projected_against_any.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.tags: type 'text[]' is not supported yet"
+  },
+  {
+   "pair": "subqueries/in_timestamp_against_date_column.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "subqueries/in_undeclared_function_against_integer_column.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "subqueries/in_undeclared_function_column.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "subqueries/last_row_of_a_not_null_column_is_the_maximum.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "subqueries/last_row_with_nulls_first_is_not_the_maximum.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "subqueries/last_row_with_nulls_last_is_the_maximum.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "subqueries/not_in_rows_of_unnest_against_all_over_the_array.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.tags: type 'text[]' is not supported yet"
+  },
+  {
+   "pair": "subqueries/not_in_rows_of_unnest_against_all_over_them.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"[]\": syntax error"
+  },
+  {
+   "pair": "subqueries/not_in_rows_of_unnest_of_a_null_array.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.tags: type 'text[]' is not supported yet"
+  },
+  {
+   "pair": "subqueries/not_in_rows_of_unnest_under_a_not.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"[]\": syntax error"
+  },
+  {
+   "pair": "subqueries/scalar_aggregate_over_no_rows.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "subqueries/scalar_subquery_evaluated_lazily.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "subqueries/scalar_subquery_null_row.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "subqueries/temporal_in_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "subqueries/window_over_sorted_subquery.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "2 rows from the old query and 2 rows from the new query do not match."
+  },
+  {
+   "pair": "temporal/cast_commuted.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "temporal/cast_ts_date_vs_raw.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "temporal/coalesce_date_beside_a_typed_null_timestamp.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "temporal/coalesce_of_dates_against_a_date.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"'1970-01-02'\": syntax error"
+  },
+  {
+   "pair": "temporal/coalesce_timestamp_timestamptz.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "temporal/coalesced_timestamp_between_two_coalesced_days.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"'1970-01-02'\": syntax error"
+  },
+  {
+   "pair": "temporal/date_eq_param_vs_half_open.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "temporal/date_of_a_timestamp_eq_param_vs_half_open_under_several_filters.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "temporal/date_plus_one_gt_self.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "temporal/frozen_clocks_now_vs_localtime.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "temporal/greatest_of_dates_minus_a_date.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: GREATEST."
+  },
+  {
+   "pair": "temporal/infinite_date_that_raises_is_no_counterexample.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "temporal/interval_equal_spans.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: no such column: INTERVAL"
+  },
+  {
+   "pair": "temporal/nullif_timestamp_timestamptz.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "temporal/opaque_difference_with_a_timestamp.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: now."
+  },
+  {
+   "pair": "temporal/several_parameter_filters_reordered.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 4, and there are 0 supplied."
+  },
+  {
+   "pair": "temporal/several_parameter_filters_reordered_with_quoted_names.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 4, and there are 0 supplied."
+  },
+  {
+   "pair": "temporal/timestamp_cast_to_date_vs_one_day_range.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "temporal/timestamp_cast_to_date_vs_one_day_range_under_several_filters.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "temporal/timestamp_cast_to_date_vs_one_day_range_with_quoted_names.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "temporal/timestamptz_utc_date.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"AT\": syntax error"
+  },
+  {
+   "pair": "temporal/ts_lt_date_plus_one.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "types/array_equality_keeps_scale.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.a: type 'NUMERIC[]' is not supported yet"
+  },
+  {
+   "pair": "types/array_of_a_parameter_beside_a_text_column_is_refused.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "types/bit_result_compared_whole.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "types/boolean_argument_vs_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: to_json."
+  },
+  {
+   "pair": "types/box_equality_not_transitive.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.a: type 'box' is not supported yet"
+  },
+  {
+   "pair": "types/box_function_equality_not_transitive.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.o: type 'point' is not supported yet"
+  },
+  {
+   "pair": "types/box_join_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.a: type 'box' is not supported yet"
+  },
+  {
+   "pair": "types/bytea_join_substitution.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.h: type 'BYTEA' is not supported yet"
+  },
+  {
+   "pair": "types/case_of_untyped_parameters_is_text.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 4, and there are 0 supplied."
+  },
+  {
+   "pair": "types/case_with_a_bare_null_branch_is_boolean.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/case_with_one_typed_result_keeps_its_type.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 3, and there are 0 supplied."
+  },
+  {
+   "pair": "types/cast_of_integer_vs_decimal_literal.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "types/char_n_equality.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/char_result_compared_whole.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "types/citext_equality.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.c: type 'citext' is not supported yet"
+  },
+  {
+   "pair": "types/citext_join_substitution.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.c: type 'citext' is not supported yet"
+  },
+  {
+   "pair": "types/coalesce_literal_two_float_types.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/coalesce_string_literal_beside_an_integer.sql",
+   "label": "equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "types/coalesce_string_literals_are_the_integers_they_spell.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/decimal_equality_keeps_scale.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/decimal_equality_substituted_for_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "types/decimals_one_double_apart.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "types/declare_line_non_ascii.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/exponent_literal_typed_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "types/float_associativity.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/float_constant_substituted_in_cast.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "types/float_equality_keeps_sign.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/float_join_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/greatest_integer_beside_a_numeric_literal.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: GREATEST."
+  },
+  {
+   "pair": "types/integer_vs_decimal_division.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "types/integers_past_two_to_the_53.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "types/interval_column.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'INTERVAL' is not supported yet"
+  },
+  {
+   "pair": "types/interval_join_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'INTERVAL' is not supported yet"
+  },
+  {
+   "pair": "types/interval_join_date_arithmetic.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'INTERVAL' is not supported yet"
+  },
+  {
+   "pair": "types/interval_literal_arithmetic_still_proved.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: no such column: INTERVAL"
+  },
+  {
+   "pair": "types/interval_literal_substituted_in_cast.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'INTERVAL' is not supported yet"
+  },
+  {
+   "pair": "types/interval_literals_equal_under_filter.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'INTERVAL' is not supported yet"
+  },
+  {
+   "pair": "types/jsonb_join_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.x: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "types/jsonb_join_text_extraction.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.j: type 'JSONB' is not supported yet"
+  },
+  {
+   "pair": "types/literal_read_as_one_float_type.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "types/literal_read_as_two_float_types.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "types/max_under_two_collations.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: C"
+  },
+  {
+   "pair": "types/min_under_the_default_collation.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "The schema is empty"
+  },
+  {
+   "pair": "types/nullif_numeric_literal_beside_an_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "types/nullif_typed_parameter_beside_an_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "types/nullif_untyped_parameter_takes_the_first_arguments_type.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "types/numeric_coalesce_behind_derived_table.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/numeric_division.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/numeric_join_avg.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/numeric_join_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/numeric_join_coalesce_cast.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/numeric_join_concat.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/numeric_join_division.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/numeric_join_format.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/numeric_join_scale.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: scale."
+  },
+  {
+   "pair": "types/numeric_scale_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/numeric_scale_concat.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/numrange_distinct_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.a: type 'numrange' is not supported yet"
+  },
+  {
+   "pair": "types/numrange_join_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.a: type 'numrange' is not supported yet"
+  },
+  {
+   "pair": "types/oid_column_against_a_negative_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.o: type 'oid' is not supported yet"
+  },
+  {
+   "pair": "types/oid_column_against_a_negative_integer_inferred.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.o: type 'oid' is not supported yet"
+  },
+  {
+   "pair": "types/point_is_not_an_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.p: type 'point' is not supported yet"
+  },
+  {
+   "pair": "types/point_subscript_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.p: type 'point' is not supported yet"
+  },
+  {
+   "pair": "types/range_is_not_an_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "t.r: type 'int4range' is not supported yet"
+  },
+  {
+   "pair": "types/row_equality_is_field_by_field.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROW."
+  },
+  {
+   "pair": "types/row_null_tests_are_not_negations.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: ROW."
+  },
+  {
+   "pair": "types/row_under_a_cast_is_a_function_of_its_fields.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "types/shared_page_under_two_collations.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: C"
+  },
+  {
+   "pair": "types/string_between_under_column_collation.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: en_US.utf8"
+  },
+  {
+   "pair": "types/string_literal_in_case_branch.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "types/string_literal_vs_boolean.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+  },
+  {
+   "pair": "types/string_literal_vs_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
+  },
+  {
+   "pair": "types/string_order_through_join_under_collation.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: en_US.utf8"
+  },
+  {
+   "pair": "types/string_order_under_c_collation.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: C"
+  },
+  {
+   "pair": "types/string_order_under_collation.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: en_US.utf8"
+  },
+  {
+   "pair": "types/string_order_under_database_default.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/string_range_under_column_collation.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: en_US.utf8"
+  },
+  {
+   "pair": "types/substring_from_a_parameter_is_the_regex_form.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"from\": syntax error"
+  },
+  {
+   "pair": "types/substring_over_bytea_is_bytea.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "tb.b: type 'bytea' is not supported yet"
+  },
+  {
+   "pair": "types/substring_quoted_call_integer_parameter_is_the_position_form.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "types/substring_quoted_call_parameter_is_the_regex_form.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "types/time_column_rows.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "shifts.starts: type 'time' is not supported yet"
+  },
+  {
+   "pair": "types/trim_over_bytea_is_bytea.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "tb.b: type 'bytea' is not supported yet"
+  },
+  {
+   "pair": "types/true_vs_one.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/undeclared_float_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/undeclared_function_computed_in_place.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/undeclared_numeric_cast_to_text.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/union_hides_numeric_under_integer.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/union_integer_beside_numeric.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "types/union_null_branch.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in SQLite: unrecognized token: \":\""
+  },
+  {
+   "pair": "types/upper_under_two_collations.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: no such collation sequence: C"
+  },
+  {
+   "pair": "types/uuid_join_cast_to_text.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "types/uuid_param_identity.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+  },
+  {
+   "pair": "types/values_integer_beside_numeric.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"(\": syntax error"
+  },
+  {
+   "pair": "volatile/cte_read_twice.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses random(), which is not supported yet."
+  },
+  {
+   "pair": "volatile/txid_current_filter.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: txid_current."
+  },
+  {
+   "pair": "volatile/unlisted_random_normal.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: random_normal."
+  },
+  {
+   "pair": "volatile/unlisted_random_normal_cte.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: random_normal."
+  },
+  {
+   "pair": "volatile/uuid_cte_read_twice.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: gen_random_uuid."
+  },
+  {
+   "pair": "volatile/uuidv7_same_query.sql",
+   "label": "equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query uses a function SQLite does not have: no such function: uuidv7."
+  },
+  {
+   "pair": "windows/rank_as_self_join_count.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "windows/rank_descending.sql",
+   "label": "equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "2 rows from the old query and 2 rows from the new query do not match."
+  },
+  {
+   "pair": "windows/rank_in_a_subquery_over_another_table.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "windows/rank_named_with_quotes_is_not_rank.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "windows/rank_no_order.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "windows/rank_nulls_first_is_not_nulls_last.sql",
+   "label": "not-equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "windows/rank_over_a_qualified_quoted_table.sql",
+   "label": "equivalent",
+   "verdict": "ERROR",
+   "reason": "schema",
+   "message": "Line 1: SQLite could not read this table: unknown database s"
+  },
+  {
+   "pair": "windows/rank_over_a_reserved_alias.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "windows/rank_partitioned.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "windows/rank_peers_are_not_ahead.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "windows/rank_top_one_per_group_in_a_derived_table.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "windows/rank_two_keys.sql",
+   "label": "equivalent",
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
+  },
+  {
+   "pair": "windows/rank_under_group_by.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "windows/rank_under_join.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "windows/rank_under_where.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
+  },
+  {
+   "pair": "with/data_modifying_shadows_table.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"DELETE\": syntax error"
+  },
+  {
+   "pair": "with/nested_recursive_inferred.sql",
+   "label": "not-equivalent",
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
+  },
+  {
+   "pair": "with/recursive_shadows_table.sql",
+   "label": "not-equivalent",
+   "verdict": "INCONCLUSIVE",
+   "reason": "unsupported",
+   "message": "The old query is recursive, which is not supported yet."
+  },
+  {
+   "pair": "with/unread_data_modifying.sql",
+   "label": "not-equivalent",
+   "verdict": "ERROR",
+   "reason": "old_query_failed",
+   "message": "The old query does not run in SQLite: near \"DELETE\": syntax error"
+  }
+ ]
+}
