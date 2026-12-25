@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added `oddrow diff --engine postgres`: runs both queries unchanged in a disposable local PostgreSQL 17 server. Any difference is repeated in a second new database. See `docs/POSTGRES.md`. SQLite stays the default, and its results are unchanged.
 - Added `oddrow diff` and `oddrow.diff()`: compare two queries using only `CREATE TABLE` text. It generates and shrinks its own data and answers PASS, FAIL, INCONCLUSIVE or ERROR. See `docs/DIFF.md`.
 - `oddrow diff` does not pass a different `ORDER BY`, or two queries whose answer never changes. The older commands keep their v0.4 verdicts.
 - Renamed QueryProof AI to OddRow. The package, command and import name are now `oddrow`. The `queryproof` command and imports still work; importing the old package shows a warning. The old names will be removed in 1.0.

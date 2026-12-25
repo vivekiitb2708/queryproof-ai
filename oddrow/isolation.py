@@ -5,7 +5,8 @@ import subprocess
 import sys
 from .fixtures import PROFILES
 from .catalog import validate
-from .schema import read_schema
+from .pg_engine import LabError
+from .schema import SchemaError, read_schema
 
 DEFAULT_TIMEOUT = 12.0
 
@@ -48,9 +49,15 @@ def inspect_isolated(candidate,reference,*,catalog=None,fixture=None,repetitions
                           catalog=catalog,fixture=fixture,repetitions=repetitions),timeout)
 
 def diff_isolated(old, new, schema, *, timeout=20.0, **options):
-    """Run oddrow.diff.diff in a worker process. Raises SchemaError for a bad schema."""
-    read_schema(schema)
+    """Run oddrow.diff.diff in a worker process. Raises SchemaError for a bad schema
+    and LabError if the PostgreSQL server cannot be used."""
+    if options.get("engine","sqlite")=="sqlite":
+        read_schema(schema)
     report=_dispatch(dict(operation="diff",old=old,new=new,schema=schema,**options),timeout)
+    if "schema_error" in report:
+        raise SchemaError(report["schema_error"])
+    if "lab_error" in report:
+        raise LabError(report["lab_error"])
     if "verdict" in report:
         return report
     timed_out=report.get("status")=="LIMIT"

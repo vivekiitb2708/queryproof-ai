@@ -2,9 +2,10 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from .diff import EXIT_CODES
+from .diff import ENGINES, EXIT_CODES
 from .isolation import diff_isolated, inspect_isolated, verify_isolated
 from .render import render_text
+from .pg_engine import LabError
 from .schema import SchemaError
 
 def load_json(path):
@@ -23,6 +24,9 @@ def diff_command(argv):
     p.add_argument("old",help="file with the trusted query")
     p.add_argument("new",help="file with the query to check")
     p.add_argument("--schema",required=True,help="file with CREATE TABLE statements")
+    p.add_argument("--engine",choices=ENGINES,default="sqlite",
+                   help="postgres needs a disposable local PostgreSQL 17 server; see docs/POSTGRES.md (default: sqlite)")
+    p.add_argument("--time-zone",default="UTC",help="PostgreSQL session time zone (default: UTC)")
     p.add_argument("--json",action="store_true",help="print the full report as JSON")
     order=p.add_mutually_exclusive_group()
     order.add_argument("--ordered",dest="ordered",action="store_true",default=None,help="always compare row order")
@@ -38,7 +42,9 @@ def diff_command(argv):
     try:
         old,new,schema=(Path(f).read_text(encoding="utf-8-sig") for f in (args.old,args.new,args.schema))
         report=diff_isolated(old,new,schema,ordered=args.ordered,tolerance=args.tolerance,
-                             datasets=args.datasets,seed=args.seed)
+                             datasets=args.datasets,seed=args.seed,engine=args.engine,time_zone=args.time_zone)
+    except LabError as exc:
+        p.error(str(exc))
     except SchemaError as exc:
         p.error(f"{args.schema}: {exc}")
     except (OSError,UnicodeError) as exc:

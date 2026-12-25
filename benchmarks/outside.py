@@ -1,7 +1,7 @@
 """Run oddrow diff on query pairs written by another project.
 
 The pairs are the pinned test pairs of datadog-labs/sqleq (Apache 2.0). They are not
-bundled. Their labels say what PostgreSQL does, while oddrow runs SQLite.
+bundled. Their labels say what PostgreSQL does, so --engine postgres is the fair test.
 
     git clone https://github.com/datadog-labs/sqleq && git -C sqleq checkout COMMIT
     python -m benchmarks.outside sqleq --output results.json
@@ -15,7 +15,7 @@ import re
 import subprocess
 import time
 
-from oddrow.diff import diff
+from oddrow.diff import ENGINES, diff
 from oddrow.schema import SchemaError, _statements, _strip_leading
 
 COMMIT = "af495a7e01c25b5e1c56ca36b3b801f999d00964"
@@ -36,6 +36,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("checkout", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--engine", choices=ENGINES, default="sqlite")
     parser.add_argument("--recheck-passes", type=int, metavar="DATASETS",
                         help="search again, much longer, where PASS disagrees with the label")
     args = parser.parse_args()
@@ -47,14 +48,14 @@ def main():
     for name, label, (old, new), schema in load(args.checkout):
         start = time.perf_counter()
         try:
-            report = diff(old, new, schema)
+            report = diff(old, new, schema, engine=args.engine)
         except SchemaError as exc:
             report = {"verdict": "ERROR", "reason": "schema", "message": str(exc)}
         longest = max(longest, time.perf_counter() - start)
         records.append({"pair": name, "label": label, **{k: report[k] for k in ("verdict", "reason", "message")}})
         if args.recheck_passes and label == "not-equivalent" and report["verdict"] == "PASS":
             rechecked += 1
-            again = diff(old, new, schema, datasets=args.recheck_passes, seed=99, time_limit=30)
+            again = diff(old, new, schema, datasets=args.recheck_passes, seed=99, time_limit=30, engine=args.engine)
             if again["verdict"] == "FAIL":
                 missed.append(name)
     counts = Counter((r["label"], r["verdict"]) for r in records)
@@ -64,7 +65,7 @@ def main():
     if args.recheck_passes:
         print(f"Longer search on {rechecked} passes found {len(missed)} missed differences: {missed}")
     if args.output:
-        args.output.write_text(json.dumps({"commit": commit, "records": records}, indent=1) + "\n", encoding="utf-8")
+        args.output.write_text(json.dumps({"commit": commit, **({"engine": args.engine} if args.engine != "sqlite" else {}), "records": records}, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

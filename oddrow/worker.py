@@ -25,7 +25,14 @@ def main():
     isolation = set_resource_limits(20 if operation=="diff" else 8)
     if operation=="diff":
         from .diff import diff
-        result=diff(**payload)
+        from .pg_engine import LabError
+        from .schema import SchemaError
+        try:
+            result=diff(**payload)
+        except SchemaError as exc:
+            result={"schema_error":str(exc)}
+        except LabError as exc:
+            result={"lab_error":str(exc)}
     elif operation=="plan":
         from .plans import compare_plans
         result=compare_plans(**payload)

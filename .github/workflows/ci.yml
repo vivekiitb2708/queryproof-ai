@@ -51,6 +51,38 @@ jobs:
           if oddrow --candidate "SELECT COUNT(amount) FROM orders" --reference "SELECT COUNT(*) FROM orders"; then
             echo "A known difference was not detected"; exit 1
           fi
+  postgres17:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci_admin_only
+        ports:
+          - 55417:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    env:
+      PGPASSWORD: ci_admin_only
+      ODDROW_PG_DSN: "host=127.0.0.1 port=55417 dbname=oddrow_lab user=oddrow password=oddrow"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[postgres]'
+      - name: Create a limited role and the lab database
+        run: >-
+          psql -h 127.0.0.1 -p 55417 -U postgres
+          -c "CREATE ROLE oddrow LOGIN CREATEDB PASSWORD 'oddrow'"
+          -c "CREATE DATABASE oddrow_lab OWNER oddrow"
+      - name: Tests must run, not skip
+        run: |
+          python -m unittest discover -s tests -p test_pg_engine.py -v 2>&1 | tee pg.log
+          ! grep -q skipped pg.log
+        shell: bash
+      - run: python -m oddrow.cli diff examples/diff/old.sql examples/diff/new.sql --schema examples/diff/schema.sql --engine postgres || test $? -eq 1
   postgres:
     runs-on: ubuntu-latest
     services:
