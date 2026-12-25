@@ -3,13 +3,13 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from queryproof.catalog import validate, verify_custom
-from queryproof.isolation import verify_isolated, inspect_isolated
-from queryproof.batch import evaluate_batch,validate_batch
-from queryproof.reports import csv_text,html_text,write_reports
+from oddrow.catalog import validate, verify_custom
+from oddrow.isolation import verify_isolated, inspect_isolated
+from oddrow.batch import evaluate_batch,validate_batch
+from oddrow.reports import csv_text,html_text,write_reports
 
 ROOT=Path(__file__).resolve().parents[1]
-CAT=json.loads((ROOT/"examples/retail-catalog.json").read_text())
+CAT=json.loads((ROOT/"examples/retail-catalog.json").read_text(encoding="utf-8"))
 CAND="SELECT COUNT(amount) FROM sales"
 REF="SELECT COUNT(*) FROM sales"
 

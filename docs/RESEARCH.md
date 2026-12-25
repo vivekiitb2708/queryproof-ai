@@ -1,5 +1,5 @@
 # Execution-based verification of AI-generated SQL
-## Technical note — QueryProof v0.1
+## Technical note — OddRow v0.1
 
 ### Hypothesis
 Checking only syntactic validity or successful execution misses error classes common to SQL, especially NULL semantics, join cardinality, filtering boundaries, duplicate handling and ordered top-k queries.

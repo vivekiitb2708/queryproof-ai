@@ -10,7 +10,7 @@
 | shifted | Changed region distributions, date boundaries, duplicate amounts, multiple refunds |
 | empty | Empty orders and refunds; customer with NULL region |
 
-All names, dates, amounts and email addresses are fabricated. No third-party dataset or personal information is used. The benchmark is public-facing project material; its licensing is pending the owner's selection.
+All names, dates, amounts and email addresses are fabricated. No third-party dataset or personal information is used. The benchmark is public-facing project material; it is licensed under Apache 2.0 with the rest of the repository.
 
 ## Evaluation protocol
 Run both queries on fresh identical fixture instances. Determine the candidate verdict using the policy and comparison algorithm. Check the observed verdict against the authored label; summarize by category. The benchmark includes 12 agreement pairs, 19 intentional semantic mismatches, 8 policy violations and 4 invalid SQL cases.

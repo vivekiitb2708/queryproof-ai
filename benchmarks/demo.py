@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from queryproof import verify
+from oddrow import verify
 from .run import run
 from .mutations import cases
 
@@ -34,7 +34,7 @@ def main():
     if args.check:
         # Compare report identity and verdicts across SQLite versions: engine error
         # message wording and internal row ordering may differ.
-        old = json.loads(path.read_text())
+        old = json.loads(path.read_text(encoding="utf-8"))
         def signature(d):
             return {**{k:v for k,v in d.items() if k!="cases"},
                 "cases":[{**{k:v for k,v in c.items() if k!="profiles"},

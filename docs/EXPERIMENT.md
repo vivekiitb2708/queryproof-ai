@@ -1,4 +1,4 @@
-# QueryProof v0.2 — mutation detection experiment
+# OddRow v0.2 — mutation detection experiment
 
 ## Research question
 
@@ -49,4 +49,4 @@ Two deliberately difficult cases are QPM-23-2 (excludes amount 314159) and QPM-2
 
 ## Limitations
 
-This experiment is an internal, synthetic, authored comparison. Fixtures and mutations were designed by the same project, including dirty-data stress patterns, so there is potential development-set bias. The control rewrites were not independently reviewed, the suite is not hidden or external, and results are not estimates of performance on customer SQL or LLM outputs. QueryProof does not currently verify natural-language intent, and SQLite controls plus subprocess limits do not constitute a secure multi-tenant sandbox. The next research phase should pre-register a distinct held-out corpus, obtain independent annotation, and test against PostgreSQL semantics.
+This experiment is an internal, synthetic, authored comparison. Fixtures and mutations were designed by the same project, including dirty-data stress patterns, so there is potential development-set bias. The control rewrites were not independently reviewed, the suite is not hidden or external, and results are not estimates of performance on customer SQL or LLM outputs. OddRow does not currently verify natural-language intent, and SQLite controls plus subprocess limits do not constitute a secure multi-tenant sandbox. The next research phase should pre-register a distinct held-out corpus, obtain independent annotation, and test against PostgreSQL semantics.

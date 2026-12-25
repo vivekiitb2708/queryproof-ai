@@ -2,8 +2,8 @@
 import argparse
 import json
 from pathlib import Path
-from queryproof.engine import verify_on, _run, _equivalent
-from queryproof.fixtures import PROFILES
+from oddrow.engine import verify_on, _run, _equivalent
+from oddrow.fixtures import PROFILES
 from .mutations import cases
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,14 +63,14 @@ def main():
         (ROOT/"benchmarks/mutation-results.json").write_text(json.dumps(result,indent=2)+"\n")
         (ROOT/"docs/experiment-data.json").write_text(json.dumps(summary,indent=2)+"\n")
     if args.check:
-        assert json.loads((ROOT/"benchmarks/mutation-cases.json").read_text()) == cases()
-        recorded = json.loads((ROOT/"benchmarks/mutation-results.json").read_text())
+        assert json.loads((ROOT/"benchmarks/mutation-cases.json").read_text(encoding="utf-8")) == cases()
+        recorded = json.loads((ROOT/"benchmarks/mutation-results.json").read_text(encoding="utf-8"))
         def signature(data):
             return {**{k:v for k,v in data.items() if k != "records"},
                 "records":[{k:r[k] for k in ("id","expected","predictions","label_audit_witness")}
                     for r in data["records"]]}
         assert signature(recorded) == signature(result)
-        assert json.loads((ROOT/"docs/experiment-data.json").read_text()) == summary
+        assert json.loads((ROOT/"docs/experiment-data.json").read_text(encoding="utf-8")) == summary
     return 0
 
 if __name__ == "__main__":

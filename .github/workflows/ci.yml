@@ -1,13 +1,21 @@
 name: Verify
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ['3.11', '3.12']
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ['3.11', '3.12', '3.13']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,6 +26,31 @@ jobs:
       - run: python -m benchmarks.experiment --check
       - run: python -m benchmarks.demo --check
       - run: python -m benchmarks.studio --check
+  package:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install build
+      - run: python -m build
+      - run: pip install dist/*.whl
+      - name: Use the installed commands outside the checkout
+        run: |
+          cd "$RUNNER_TEMP"
+          oddrow --candidate "SELECT COUNT(*) FROM orders" --reference "SELECT COUNT(id) FROM orders"
+          queryproof --candidate "SELECT COUNT(*) FROM orders" --reference "SELECT COUNT(id) FROM orders"
+          if oddrow --candidate "SELECT COUNT(amount) FROM orders" --reference "SELECT COUNT(*) FROM orders"; then
+            echo "A known difference was not detected"; exit 1
+          fi
   postgres:
     runs-on: ubuntu-latest
     services:
@@ -42,5 +75,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install '.[postgres]'
-      - run: python -m queryproof.postgres setup
+      - run: python -m oddrow.postgres setup
       - run: python -m unittest discover -s tests -p test_postgres.py -v

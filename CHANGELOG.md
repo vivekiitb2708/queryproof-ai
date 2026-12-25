@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+- Renamed QueryProof AI to OddRow. The package, command and import name are now `oddrow`. The `queryproof` command and imports still work; importing the old package shows a warning. The old names will be removed in 1.0.
+- Licensed under Apache 2.0.
+- The version number is defined once, in `oddrow/__init__.py`.
+- Command-line output is always UTF-8, so non-English text no longer depends on the Windows code page.
+- CI runs on Linux, macOS and Windows, and tests the built package.
+- Verdicts, fixtures, case IDs, API routes and published v0.4 benchmark results are unchanged.
+
 ## 0.4.0 (combined 0.3/0.4)
 - Typed custom SQLite fixture catalogs, restricted columns and bounded input.
 - SQLite plan inspection and local timing observations.
