@@ -96,6 +96,8 @@ class DiffTests(unittest.TestCase):
                         self.assertIn("With $1 = ", render_text(report))
         self.check("INCONCLUSIVE", "SELECT id FROM orders WHERE id = ?", "SELECT id FROM orders", "unsupported")
         self.check("INCONCLUSIVE", "SELECT id FROM orders WHERE id = :id", "SELECT id FROM orders", "unsupported")
+    def test_nulls_do_not_break_a_unique_column(self):
+        self.check("FAIL", "SELECT a FROM t", "SELECT DISTINCT a FROM t", ddl="CREATE TABLE t (id INT PRIMARY KEY, a INT UNIQUE)")
 
     def test_nulls_do_not_break_a_unique_column(self):
         self.check("FAIL", "SELECT a FROM t", "SELECT DISTINCT a FROM t", ddl="CREATE TABLE t (id INT PRIMARY KEY, a INT UNIQUE)")
