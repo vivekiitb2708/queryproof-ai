@@ -1,31 +1,38 @@
 # Test on query pairs written by others
 
-Run in real PostgreSQL 17.11, OddRow agreed with the label on 357 of the 388 pairs it could decide. In SQLite it agreed on 164 of 243. It could not decide 247 of the 635 pairs in PostgreSQL, and 392 in SQLite.
+Run in real PostgreSQL 17.11, OddRow agreed with the label on 468 of the 532 pairs it could decide. In SQLite it agreed on 199 of 285. It could not decide 103 of the 635 pairs in PostgreSQL, and 350 in SQLite.
+
+**This is not an unseen test.** OddRow was improved after reading these pairs, so the numbers show progress, not how it does on new queries.
 
 The pairs are the pinned test pairs of [sqleq](https://github.com/datadog-labs/sqleq) (Apache 2.0) at the commit named in `benchmarks/outside.py`, limited to pairs of `SELECT` queries. Their labels describe PostgreSQL. They were collected because they are hard cases, so these rates do not describe everyday queries.
 
 | Engine | Label | PASS | FAIL | INCONCLUSIVE | ERROR | Total |
 |---|---|---:|---:|---:|---:|---:|
-| PostgreSQL 17.11 | Equivalent | 122 | 3 | 48 | 30 | 203 |
-| PostgreSQL 17.11 | Not equivalent | 28 | 235 | 73 | 96 | 432 |
-| SQLite | Equivalent | 69 | 10 | 24 | 100 | 203 |
-| SQLite | Not equivalent | 69 | 95 | 48 | 220 | 432 |
+| PostgreSQL 17.11 | Equivalent | 174 | 2 | 15 | 12 | 203 |
+| PostgreSQL 17.11 | Not equivalent | 62 | 294 | 30 | 46 | 432 |
+| SQLite | Equivalent | 91 | 10 | 35 | 67 | 203 |
+| SQLite | Not equivalent | 76 | 108 | 64 | 184 | 432 |
+
+## Compared with the first run
+
+| PostgreSQL | First run | Now |
+|---|---:|---:|
+| Differences found in non-equivalent pairs | 235 | 294 |
+| False passes among decided non-equivalent pairs | 28 of 263 | 62 of 356 |
+| Not decided | 247 | 103 |
+
+The first run could not decide 247 pairs, mostly because of `$1` parameters and unsupported types. Many of the pairs it can decide now are hard, so the share of false passes went up.
 
 ## PostgreSQL
 
-- **False passes: 28 of 263** decided non-equivalent pairs. Many depend on values OddRow does not try: `NaN`, infinity, negative zero, floating-point sums that round differently, and language collations.
-- **Disagreements on equivalent pairs: 3 of 125.** Two are real differences in PostgreSQL 17: sqleq's notes record a PostgreSQL 17 bug with `CUBE` and `ROLLUP` that version 18 does not have. The third compares the intervals `1 day` and `24 hours`, which are equal but print differently.
-- **Not decided: 247.** The largest causes are `$1` parameters (84) and unsupported types or schemas (108).
-- **Speed:** the slowest pair took 1.8 seconds on a two-core Linux machine.
-
-This is the first complete run. Two earlier attempts stopped early on crashes, which were fixed: a table rule that calls a forbidden function, and a clean-up step blocked by autovacuum. Neither fix changes how answers are compared.
+- **False passes: 62.** Many depend on values OddRow does not try: `NaN`, infinity, negative zero, floating-point sums that round differently, very long decimals, and language collations.
+- **Disagreements on equivalent pairs: 2.** Both are real differences in PostgreSQL 17: sqleq's notes record a PostgreSQL 17 bug with `CUBE` and `ROLLUP` that version 18 does not have.
+- **Not decided: 103.** The largest causes are `CREATE SCHEMA`, queries that depend on the current time, and queries that PostgreSQL 17 itself rejects.
+- **Speed:** the slowest pair took 0.9 seconds on a two-core Linux machine.
 
 ## SQLite
 
-- **False passes against PostgreSQL: 69 of 164.** A search 15 times longer found no SQLite difference in any of them, which suggests that the two databases behave differently there.
-- **False alarms against PostgreSQL: 10 of 79.**
-- The SQLite search was adjusted after reading these pairs. Its first run had 76 false passes and 11 false alarms.
-
-Neither run is an unseen test any more, because the results have been read. New claims need new pairs.
+- **False passes against PostgreSQL: 76 of 184.** A search 15 times longer found no SQLite difference in any of them, which suggests that the two databases behave differently there.
+- **False alarms against PostgreSQL: 10 of 101.** The two databases also differ in these.
 
 No other tool was run for this test, so it supports no comparison with sqleq, SQLWitness or SpotIt+.

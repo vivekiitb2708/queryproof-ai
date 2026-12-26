@@ -37,7 +37,7 @@ class SqliteEngine:
         self.name = f"SQLite {sqlite3.sqlite_version}"
         self.details: dict = {}
 
-    def check(self, old: str, new: str) -> dict[int, str]:
+    def check(self, old: str, new: str) -> dict:
         """SQLite reports a broken query on the first database, and has no types for parameters."""
         return {}
 

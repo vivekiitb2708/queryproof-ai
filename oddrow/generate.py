@@ -30,6 +30,29 @@ ROTATIONS = 8  # Row layouts tried for every difference; see ``arrange``.
 SHUFFLES = 60  # Further layouts tried before a difference is reported.
 
 
+class Typed(str):
+    """A value of a special type in text form. ``key`` is equal exactly when the values are."""
+
+    def __new__(cls, text: str, key=None):
+        self = super().__new__(cls, text)
+        self.key = key
+        return self
+
+
+@dataclass
+class Pool:
+    """Values of one special type."""
+    ordinary: list[str]
+    suggested: list[str]
+    pattern: str | None = None  # Makes numbered values, for columns without repeats
+
+    def numbered(self, position: int) -> Typed:
+        if self.pattern:
+            return Typed(self.pattern % position)
+        values = self.ordinary + self.suggested
+        return values[position % len(values)]
+
+
 @dataclass
 class Values:
     """Values worth trying, by kind. Lists keep a fixed order so runs repeat."""
@@ -51,6 +74,7 @@ class Clues(Values):
     exact: dict[str, Values] = field(default_factory=dict)  # Column name: values compared with it
     linked: dict[str, str] = field(default_factory=dict)  # Column name: name of its join group
     parameters: list[Parameter] = field(default_factory=list)
+    pools: dict[str, Pool] = field(default_factory=dict)  # Column kind: values of that special type
 
 
 def _near_dates(text: str) -> list[str]:
@@ -117,9 +141,10 @@ def _column_for(found: list, i: int, columns: set[str]) -> str | None:
     return None
 
 
-def find_clues(*queries: str, schema: Schema | None = None, kinds: dict[int, str] | None = None) -> Clues:
-    """``kinds`` holds parameter types that the database reported."""
-    clues, sizes, large = Clues(), [], []
+def find_clues(*queries: str, schema: Schema | None = None, kinds: dict[int, str] | None = None,
+               pools: dict[str, Pool] | None = None) -> Clues:
+    """``kinds`` holds parameter types that the database reported, and ``pools`` values of special types."""
+    clues, sizes, large = Clues(pools=pools or {}), [], []
     columns = {c.name.lower() for t in schema.tables for c in t.columns} if schema else set()
     names = columns | ({t.name.lower() for t in schema.tables} if schema else set())
     for query in queries:
@@ -251,8 +276,10 @@ def infer_dates(schema: Schema, *queries: str) -> tuple[Schema, list[str]]:
 _ORDINARY_DATES = ["2024-01-31", "2024-02-29", "2024-12-31", "2025-01-01", "2025-01-15"]
 
 
-def _fit(kind: str, values: Values, times: tuple[str, ...]) -> list:
+def _fit(kind: str, values: Values, times: tuple[str, ...], pools: dict[str, Pool]) -> list:
     """The values that a column of this kind can hold."""
+    if kind in pools:
+        return pools[kind].suggested
     if kind == "integer":
         return [int(n) for n in values.numbers if n == int(n)]
     if kind == "exact":
@@ -273,7 +300,9 @@ def _pools(column: Column, clues: Clues) -> tuple[list, list]:
     kind = column.kind
     if kind == "boolean":
         return [0, 1], []
-    suggested = _fit(kind, clues, (" 00:00:00", " 23:59:59"))
+    if kind in clues.pools:
+        return clues.pools[kind].ordinary, clues.pools[kind].suggested
+    suggested = _fit(kind, clues, (" 00:00:00", " 23:59:59"), clues.pools)
     if kind == "integer":
         return [1, 2, 3, 0, -1, 10], suggested
     if kind == "exact":  # PostgreSQL NUMERIC without a scale, where 1.0 and 1.00 differ as text
@@ -290,7 +319,9 @@ def _pools(column: Column, clues: Clues) -> tuple[list, list]:
     return ["a", "b", "A", "", "c"], suggested + clues.dates
 
 
-def _unique_value(column: Column, position: int):
+def _unique_value(column: Column, position: int, pools: dict[str, Pool]):
+    if column.kind in pools:
+        return pools[column.kind].numbered(position)
     if column.kind in ("date", "timestamp", "timestamptz"):
         day = (date(2024, 1, 1) + timedelta(days=position)).isoformat()
         return day + {"date": "", "timestamp": " 12:00:00", "timestamptz": " 12:00:00+00"}[column.kind]
@@ -299,6 +330,8 @@ def _unique_value(column: Column, position: int):
 
 def _convert(kind: str, value):
     """A joined column's value in the form that this kind of column holds, or None."""
+    if ":" in kind:  # A special type
+        return value if isinstance(value, Typed) else None
     if kind == "text":
         return str(value)
     if isinstance(value, str):
@@ -329,7 +362,7 @@ class _Chooser:
         """A few values for this column in this database; small sets create duplicates."""
         rng = self.rng
         own = self.clues.exact.get(column.name.lower()) if self.focused else None
-        exact = _fit(column.kind, own, (" 00:00:00", " 12:00:00")) if own else []
+        exact = _fit(column.kind, own, (" 00:00:00", " 12:00:00"), self.clues.pools) if own else []
         if exact:
             values = rng.sample(exact, rng.randint(1, min(len(exact), 4)))
             if rng.random() < 0.5:
@@ -340,7 +373,7 @@ class _Chooser:
         else:
             ordinary, suggested = _pools(column, self.clues)
             if self.focused:  # Not compared with anything, so plain values are enough.
-                suggested = suggested if rng.random() < 0.2 else []
+                suggested = suggested if rng.random() < 0.2 or column.kind in self.clues.pools else []
             values = [rng.choice(suggested if suggested and rng.random() < 0.6 else ordinary)
                       for _ in range(rng.choice((1, 1, 1, 2, 3) if self.stretch else (1, 2, 2, 3, 5)))]
             if self.shared is not None:
@@ -358,7 +391,7 @@ class _Chooser:
                 return match
         if column.unique and rng.random() < 0.7 and not (
                 self.focused and column.name.lower() in self.clues.exact and rng.random() < 0.6):
-            return _unique_value(column, position)
+            return _unique_value(column, position, self.clues.pools)
         return rng.choice(domain)
 
     def remember(self, table: Table, rows: list[tuple]) -> None:
@@ -383,9 +416,11 @@ def _choose_parameters(schema: Schema, clues: Clues, rng: Random, data: Data) ->
         for table, guide, rows in guides:
             for i, column in enumerate(table.columns):
                 if column.name.lower() == parameter.column:
-                    near.append(_convert(kind, guide[i]) if guide[i] is not None else None)
-                    stored += [_convert(kind, row[i]) for row in rows if row[i] is not None]
-        near, stored = [v for v in near if v is not None], [v for v in stored if v is not None]
+                    near += _for_parameter(kind, column.kind, [guide[i]])
+                    stored += _for_parameter(kind, column.kind, [row[i] for row in rows])
+                    if kind.endswith("[]") and not column.kind.endswith("[]"):  # x = ANY($1)
+                        some = [row[i] for row in rows if row[i] is not None]
+                        stored += _for_parameter(kind, column.kind, [some[:2]]) if some else []
         roll = rng.random()
         if roll < 0.04:
             values.append(None)
@@ -399,6 +434,18 @@ def _choose_parameters(schema: Schema, clues: Clues, rng: Random, data: Data) ->
             ordinary, suggested = _pools(Column(parameter.column or "", kind, True), clues)
             values.append(rng.choice(suggested if suggested and rng.random() < 0.6 else ordinary))
     return tuple(values)
+
+
+def _for_parameter(kind: str, column_kind: str, values: list) -> list:
+    """Stored values in the form that a parameter takes, looking inside arrays when needed."""
+    values = [v for v in values if v is not None]
+    if kind.endswith("[]") and not column_kind.endswith("[]"):
+        return [Typed("{" + ",".join('"' + str(e).replace("\\", "\\\\").replace('"', '\\"') + '"'
+                                     for e in (v if isinstance(v, list) else [v])) + "}") for v in values]
+    if column_kind.endswith("[]") and not kind.endswith("[]"):  # $1 = ANY(x)
+        values = [e for v in values for e in re.findall(r'[^{},"\\]+', v) if e != "NULL"]
+        return [v for v in (Typed(e) if ":" in kind else _convert(kind, e) for e in values) if v is not None]
+    return [v for v in (_convert(kind, v) for v in values) if v is not None]
 
 
 def _neighbour(kind: str, value, step: int):
@@ -443,7 +490,7 @@ def choose_rows(schema: Schema, clues: Clues, seed: int, store: Store, stretch: 
         taken: list[set] = [set() for _ in table.unique_sets]
         rows: list[tuple] = []
         for position in range(1, size + 1):
-            row = {c.name: _unique_value(c, position) if c.name in numbered and c.kind != "boolean"
+            row = {c.name: _unique_value(c, position, clues.pools) if c.name in numbered and c.kind != "boolean"
                    else chooser.value(c, domains[c.name], position) for c in table.columns}
             for key, where, nullable, crowded in keys:
                 source = rows if key.parent == table.name else data[key.parent]
@@ -457,10 +504,11 @@ def choose_rows(schema: Schema, clues: Clues, seed: int, store: Store, stretch: 
                        for key, where, _, _ in keys):
                 continue
             for columns, seen in zip(table.unique_sets, taken):
-                if tuple(row[c] for c in columns) in seen:  # Give a repeated key a new value.
+                key = tuple(row[c] for c in columns)
+                if None not in key and key in seen:  # Give a repeated key a new value.
                     free = [c for c in table.columns if c.name in columns and c.name not in in_keys and c.kind != "boolean"]
                     if free:
-                        row[free[-1].name] = _unique_value(free[-1], 100 + position)
+                        row[free[-1].name] = _unique_value(free[-1], 100 + position, clues.pools)
             # Skip most rows that the database would still reject.
             marks = [tuple(row[c] for c in columns) for columns in table.unique_sets]
             if any(None not in mark and mark in seen for mark, seen in zip(marks, taken)):

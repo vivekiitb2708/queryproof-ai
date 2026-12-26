@@ -15,7 +15,7 @@ import time
 
 from .engine import QueryResult, _cell
 from .engines import DATA_ERROR, ERROR, FAIL, INCONCLUSIVE, PASS, SqliteEngine, Stop
-from .generate import PARAMETERS, Clues, Data, find_clues, infer_dates, limit_to_needed
+from .generate import PARAMETERS, Clues, Data, Typed, find_clues, infer_dates, limit_to_needed
 from .schema import Schema, read_schema
 from .tokens import has_top_level_order, reads_a_table
 
@@ -60,6 +60,8 @@ class _Pair:
 
 
 def _key(value):
+    if isinstance(value, Typed) and value.key is not None:
+        return value.key
     return ("number", value) if isinstance(value, Decimal) else _cell(value)
 
 
@@ -93,7 +95,7 @@ def _same(a: QueryResult, b: QueryResult, ordered: bool, tolerance: float) -> bo
 
 
 def _simpler(value):
-    if isinstance(value, bool) or value is None:
+    if isinstance(value, (bool, Typed)) or value is None:
         return ()
     if isinstance(value, (int, float, Decimal)):
         return tuple(v for v in (1, 0, 2) if v != value) if value not in (0, 1) else ()
@@ -209,7 +211,7 @@ def _compare(engine, old: str, new: str, ordered: bool | None, tolerance: float,
             if engine.changes_by_itself(sql):
                 raise Stop(INCONCLUSIVE, "unsupported",
                             f"The {which} query depends on the current time, so its answer cannot be repeated.")
-        clues = find_clues(old, new, kinds=engine.check(old, new), schema=engine.schema)
+        clues = find_clues(old, new, schema=engine.schema, **engine.check(old, new))
         return _search(pair, clues, report, finish, datasets, seed, time.monotonic() + time_limit)
     except Stop as stop:
         return finish(*stop.args)

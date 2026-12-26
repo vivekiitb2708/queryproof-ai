@@ -17,6 +17,7 @@ import time
 from .engine import MAX_ROWS, QueryResult
 from .engines import DATA_ERROR, ERROR, INCONCLUSIVE, Stop
 from .generate import PARAMETERS, ROTATIONS, SHUFFLES, Clues, Data, arrange, choose_rows
+from .pg_types import build_pool, is_supported, parse_special
 from .schema import (_STATEMENT, MAX_COLUMNS, MAX_SCHEMA, MAX_TABLES, Column, ForeignKey, Schema, SchemaError,
                      Table, _statements, _strip_leading, is_index, quote)
 from .tokens import highest_parameter, tokens, uses_current_time_postgres
@@ -35,7 +36,7 @@ _KINDS = {"int2": "integer", "int4": "integer", "int8": "integer", "float4": "re
 _PARAMETER_KINDS = {20: "integer", 21: "integer", 23: "integer", 700: "real", 701: "real", 1700: "exact",
                     25: "text", 1042: "text", 1043: "text", 16: "boolean", 1082: "date",
                     1114: "timestamp", 1184: "timestamptz"}
-_INTEGER_OIDS, _FLOAT_OIDS, _NUMERIC_OID, _BOOL_OID = {20, 21, 23, 26}, {700, 701}, 1700, 16
+_INTEGER_OIDS, _FLOAT_OIDS, _NUMERIC_OID, _BOOL_OID, _TEXT_OID = {20, 21, 23, 26}, {700, 701}, 1700, 16, 25
 
 
 class LabError(ValueError):
@@ -201,8 +202,8 @@ def _read_tables(conn) -> tuple[Table, ...]:
             kind = _KINDS.get(typname) if typtype == "b" else None
             if typname == "numeric":
                 kind = "exact" if modifier == -1 else "decimal"
-            if kind is None:
-                raise SchemaError(f"{name}.{column}: type '{shown}' is not supported yet")
+            if kind is None:  # Reported only if a query uses the table.
+                kind = ("special:" if is_supported(shown) else "unsupported:") + shown
             columns.append(Column(column, kind, not not_null, column in unique))
         tables.append(Table(name, tuple(columns), tuple(keys), tuple(unique_sets)))
     return tuple(tables)
@@ -240,7 +241,10 @@ def _parse(raw: bytes | None, oid: int):
         if text in ("NaN", "Infinity", "-Infinity"):
             return text
         return Decimal(text) if oid == _NUMERIC_OID else float(text)
-    return text
+    if oid == _TEXT_OID:
+        return text
+    known = _driver().adapters.types.get(oid)
+    return parse_special(text, known.name + ("[]" if oid == known.array_oid else "")) if known else text
 
 
 class PostgresEngine:
@@ -333,12 +337,16 @@ class PostgresEngine:
 
     # Running queries
 
-    def check(self, old: str, new: str) -> dict[int, str]:
+    def check(self, old: str, new: str) -> dict:
         """Find queries that PostgreSQL rejects before any rows exist.
 
         A query that only stops with a data error is fine: x / COUNT(*) fails on empty
-        tables and works on others. Returns the kind of value that each parameter takes.
+        tables and works on others. Returns the kind of each parameter, and values for special types.
         """
+        for table in self.schema.active:
+            for column in table.columns:
+                if column.kind.startswith("unsupported:"):
+                    raise SchemaError(f"{table.name}.{column.name}: type '{column.kind[12:]}' is not supported yet")
         empty = {t.name: [] for t in self.schema.tables}
         count = max(highest_parameter(old), highest_parameter(new))
         if count:
@@ -351,12 +359,23 @@ class PostgresEngine:
                 described = self._conn.pgconn.describe_prepared(b"")
                 for i in range(described.nparams):
                     oid = described.param_type(i)
-                    if oid not in _PARAMETER_KINDS:
+                    kind = _PARAMETER_KINDS.get(oid)
+                    if kind is None:
                         shown = self._conn.execute("SELECT format_type(%s, NULL)", (oid,)).fetchone()[0]
+                        kind = "special:" + shown
+                    if kind.startswith("special:") and not is_supported(shown):
                         raise Stop(INCONCLUSIVE, "unsupported", f"The {which} query's parameter ${i + 1} has the type "
                                                                 f"'{shown}', which is not supported yet.")
-                    kinds.setdefault(i + 1, _PARAMETER_KINDS[oid])
-        return kinds
+                    kinds.setdefault(i + 1, kind)
+        special = {c.kind for t in self.schema.active for c in t.columns} | set(kinds.values())
+        return {"kinds": kinds, "pools": {kind: build_pool(kind[8:], (old, new), self._readable)
+                                          for kind in sorted(special) if kind.startswith("special:")}}
+
+    def _readable(self, texts: list[str], type_name: str) -> list[str]:
+        """The texts that PostgreSQL can read as this type."""
+        return [text for text, valid in self._conn.execute(
+            "SELECT v, pg_input_is_valid(v, %s) FROM unnest(%s::text[]) WITH ORDINALITY x(v, n) ORDER BY n",
+            (type_name, texts)).fetchall() if valid]
 
     def query(self, sql: str, which: str, data: Data, layout: int = 0) -> QueryResult:
         psycopg = _driver()

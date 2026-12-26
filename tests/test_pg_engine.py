@@ -11,6 +11,7 @@ from unittest import mock
 
 from oddrow import diff
 from oddrow.pg_engine import DSN_VARIABLE, LabError, _parse
+from oddrow.pg_types import parse_special
 from oddrow.schema import SchemaError
 from test_diff import PARAMETER_PAIRS
 
@@ -23,6 +24,29 @@ CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES cust
   amount NUMERIC(10,2), status TEXT NOT NULL, placed DATE);
 """
 T = "CREATE TABLE t (id INT PRIMARY KEY, a INT, b INT, s TEXT, n NUMERIC, c CHAR(3), ts TIMESTAMP, tz TIMESTAMPTZ)"
+
+
+class SpecialValueTests(unittest.TestCase):
+    """How values that print differently are compared. Needs no server."""
+
+    def test_keys(self):
+        for name, same, other in (
+            ("interval", ("1 day", "24:00:00"), "1 day 00:00:01"),
+            ("interval", ("1 mon -1 days", "29 days"), "-29 days"),
+            ("interval", ("-01:30:00", "-1 days +22:30:00"), "01:30:00"),
+            ("jsonb", ('{"a": 1.0, "b": [2]}', '{"b": [2], "a": 1}'), '{"a": "1", "b": [2]}'),
+            ("jsonb", ("1", "1.00"), "true"),
+            ("numeric[]", ("{1.0,NULL}", "{1,NULL}"), '{1,"NULL"}'),
+            ("text[]", ('{"a,b",c}', '{"a,b","c"}'), "{a,b,c}"),
+            ("int4[]", ("{{1,2},{3,4}}", "{{1,2},{3,4}}"), "{1,2,3,4}"),
+            ("int4[]", ("[0:1]={1,2}", "[0:1]={1,2}"), "{1,2}"),
+            ("interval[]", ('{"1 day"}', "{24:00:00}"), '{"2 days"}'),
+            ("numrange", ("[1.0,2.50)", "[1,2.5)"), "[1,2.5]"),
+        ):
+            with self.subTest(name=name, other=other):
+                a, b, c = (parse_special(text, name).key for text in (*same, other))
+                self.assertEqual(a, b)
+                self.assertNotEqual(a, c)
 
 
 @unittest.skipUnless(HAS_DRIVER, "psycopg is not installed")
@@ -150,12 +174,47 @@ class PostgresTests(unittest.TestCase):
         self.check("PASS", "SELECT id FROM t WHERE s LIKE '%' || $1 AND tz > $2 AND a = $3::int",
                    "SELECT id FROM t WHERE tz > $2 AND s LIKE '%' || $1 AND $3 = a", ddl=T)
 
+    def test_special_types(self):
+        ddl = """CREATE TABLE e (id UUID PRIMARY KEY, data JSONB, tags TEXT[], nums INT[], wait INTERVAL, period INT4RANGE,
+          raw BYTEA, flags BIT(4), at TIME, spot POINT, host INET);"""
+        for verdict, old, new in (
+            ("FAIL", "SELECT id FROM e WHERE data->>'kind' = 'gold' AND (data->>'n')::int > 70",
+             "SELECT id FROM e WHERE data->>'kind' = 'gold' AND (data->>'n')::int >= 70"),
+            ("FAIL", "SELECT id FROM e WHERE data->'a'->>'b' = 'x'", "SELECT id FROM e WHERE data->>'a' LIKE '%x%'"),
+            ("FAIL", "SELECT id FROM e WHERE data @> '{\"a\": 7}'", "SELECT id FROM e WHERE data = '{\"a\": 7}'"),
+            ("FAIL", "SELECT id FROM e WHERE 'red' = ANY(tags)", "SELECT id FROM e WHERE tags = ARRAY['red']"),
+            ("FAIL", "SELECT id, unnest(nums) FROM e", "SELECT id, nums[1] FROM e"),
+            ("FAIL", "SELECT id FROM e WHERE wait > INTERVAL '5 hours'", "SELECT id FROM e WHERE wait >= INTERVAL '5 hours'"),
+            ("FAIL", "SELECT id FROM e WHERE period @> 5", "SELECT id FROM e WHERE lower(period) <= 5 AND upper(period) >= 5"),
+            ("FAIL", "SELECT id FROM e WHERE id = ANY($1)", "SELECT id FROM e WHERE id = ($1::uuid[])[1]"),
+            ("FAIL", "SELECT id FROM e WHERE $1 = ANY(tags)", "SELECT id FROM e WHERE tags[1] = $1"),
+            ("PASS", "SELECT id FROM e WHERE at < '10:00' AND flags = B'0001'", "SELECT id FROM e WHERE flags = B'0001' AND '10:00' > at"),
+            ("PASS", "SELECT raw, spot::text, host FROM e", "SELECT raw, spot::text, host FROM e WHERE id IS NOT NULL"),
+            ("PASS", "SELECT id FROM e WHERE data->>'kind' IN ('a', 'b')", "SELECT id FROM e WHERE data->>'kind' = 'a' OR data->>'kind' = 'b'"),
+            # Equal values that print differently
+            ("PASS", "SELECT wait FROM e", "SELECT CASE WHEN wait = INTERVAL '1 day' THEN INTERVAL '24 hours' ELSE wait END FROM e"),
+            ("PASS", "SELECT ARRAY[wait] FROM e", "SELECT ARRAY[justify_interval(wait)] FROM e"),
+            ("PASS", "SELECT ARRAY[nums[1]::numeric] FROM e", "SELECT ARRAY[nums[1]::numeric(10,2)] FROM e"),
+            ("PASS", "SELECT to_jsonb(nums[1]::numeric) FROM e", "SELECT to_jsonb(nums[1]::numeric(10,2)) FROM e"),
+        ):
+            with self.subTest(old=old, new=new):
+                self.check(verdict, old, new, ddl=ddl)
+
+    def test_only_tables_in_use_need_supported_types(self):
+        ddl = "CREATE TABLE t (id INT PRIMARY KEY); CREATE TABLE unused (x XML);"
+        self.check("PASS", "SELECT id FROM t", "SELECT id FROM t WHERE id = id", ddl=ddl)
+        with self.assertRaisesRegex(SchemaError, "unused.x: type 'xml'"):
+            diff("SELECT 1 FROM unused", "SELECT 1 FROM t", ddl, engine="postgres")
+
     def test_several_exact_values_at_once(self):
         ddl = """CREATE TABLE p (id INT PRIMARY KEY, city TEXT, kind TEXT, open_year INT);
         CREATE TABLE v (id INT PRIMARY KEY, p_id INT REFERENCES p(id), grade TEXT, score INT);"""
         join = "FROM p JOIN v ON v.p_id = p.id WHERE p.city = 'Lisbon' AND p.kind = 'museum' AND p.open_year = 1974 AND v.grade = 'gold'"
         for seed in range(5):
             self.check("FAIL", f"SELECT COUNT(*) {join} AND v.score > 88", f"SELECT COUNT(*) {join} AND v.score >= 88", ddl=ddl, seed=seed)
+
+    def test_nulls_do_not_break_a_unique_column(self):
+        self.check("FAIL", "SELECT a FROM t", "SELECT DISTINCT a FROM t", ddl="CREATE TABLE t (id INT PRIMARY KEY, a INT UNIQUE)")
 
     def test_indexes(self):
         ddl = """CREATE TABLE t (id INT PRIMARY KEY, a INT, b INT, s TEXT);
@@ -218,8 +277,8 @@ class PostgresTests(unittest.TestCase):
 
     def test_unsupported_schemas_say_so(self):
         for ddl, message in (
-            ("CREATE TABLE t (x JSONB)", "t.x: type 'jsonb'"),
-            ("CREATE TABLE t (x INT[])", "t.x: type 'integer[]'"),
+            ("CREATE TABLE t (x XML)", "t.x: type 'xml'"),
+            ("CREATE TABLE t (x XML[])", "t.x: type 'xml[]'"),
             ("CREATE TABLE t (x INT, y INT GENERATED ALWAYS AS (x + 1) STORED)", "generated columns"),
             ("CREATE TABLE t (x INT PRIMARY KEY DEFERRABLE)", "DEFERRABLE"),
             ("CREATE TABLE t (x INT, EXCLUDE (x WITH =))", "exclusion"),
@@ -232,7 +291,7 @@ class PostgresTests(unittest.TestCase):
             ("  ", "empty"),
         ):
             with self.subTest(ddl), self.assertRaises(SchemaError) as caught:
-                diff("SELECT 1", "SELECT 1", ddl, engine="postgres")
+                diff("SELECT 1 FROM t", "SELECT 1", ddl, engine="postgres")
             self.assertIn(message, str(caught.exception))
 
     def test_a_rule_that_postgres_forbids_is_a_schema_error(self):
@@ -252,7 +311,7 @@ class PostgresTests(unittest.TestCase):
                 self.check("ERROR", good, bad, "not_allowed")
         self.check("ERROR", good, "SELECT 1; DROP TABLE orders", "new_query_failed")
         self.check("ERROR", "SELECT nope FROM orders", good, "old_query_failed")
-        self.check("INCONCLUSIVE", good, "SELECT id FROM orders WHERE ARRAY[1] = $1", "unsupported")
+        self.check("INCONCLUSIVE", good, "SELECT id FROM orders WHERE $1 = MONEY '1'", "unsupported")
         for clock in ("SELECT now()", "SELECT id FROM orders WHERE placed < CURRENT_DATE", "SELECT random()",
                       "SELECT id FROM orders WHERE placed = 'today'", "SELECT localtimestamp"):
             with self.subTest(clock):
@@ -297,7 +356,7 @@ class PostgresTests(unittest.TestCase):
         before = self.databases()
         self.check("FAIL", "SELECT id FROM orders", "SELECT id FROM orders WHERE amount > 1")
         with self.assertRaises(SchemaError):
-            diff("SELECT 1", "SELECT 1", "CREATE TABLE t (x JSONB)", engine="postgres")
+            diff("SELECT 1 FROM t", "SELECT 1", "CREATE TABLE t (x XML)", engine="postgres")
         with mock.patch("oddrow.pg_engine.PostgresEngine.query", side_effect=RuntimeError), self.assertRaises(RuntimeError):
             diff("SELECT 1", "SELECT 1", DDL, engine="postgres")
         self.assertEqual(self.databases(), before)
