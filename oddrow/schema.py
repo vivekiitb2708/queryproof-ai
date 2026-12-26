@@ -7,7 +7,7 @@ import sqlite3
 
 MAX_SCHEMA = 100_000
 MAX_TABLES = 40
-MAX_COLUMNS = 100
+MAX_COLUMNS = 1_000
 
 # First match wins, so the order matters: DATETIME before DATE, POINT never reaches INT.
 _KINDS = (

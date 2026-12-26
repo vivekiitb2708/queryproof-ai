@@ -216,6 +216,11 @@ class PostgresTests(unittest.TestCase):
     def test_nulls_do_not_break_a_unique_column(self):
         self.check("FAIL", "SELECT a FROM t", "SELECT DISTINCT a FROM t", ddl="CREATE TABLE t (id INT PRIMARY KEY, a INT UNIQUE)")
 
+    def test_wide_tables(self):
+        ddl = f"CREATE TABLE w (id INT PRIMARY KEY, {', '.join(f'c{n} INT' for n in range(300))})"
+        self.check("FAIL", "SELECT * FROM w WHERE c250 > 7", "SELECT * FROM w WHERE c250 >= 7", ddl=ddl)
+        self.check("PASS", "SELECT * FROM w WHERE c250 > 7", "SELECT * FROM w WHERE 7 < c250", ddl=ddl)
+
     def test_indexes(self):
         ddl = """CREATE TABLE t (id INT PRIMARY KEY, a INT, b INT, s TEXT);
         CREATE UNIQUE INDEX one ON t (a); CREATE INDEX two ON t USING hash (b);
