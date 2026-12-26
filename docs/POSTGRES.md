@@ -51,6 +51,7 @@ PostgreSQL reads your `CREATE TABLE` text, and OddRow reads the tables back from
 - **Text order** uses the `C.UTF-8` collation. A server with a language collation can sort differently.
 - **Numbers** compare by value, so `1.0` equals `1.00`. Their text forms differ, and that is reported when a query returns text.
 - **Not tried:** `NaN`, infinity and negative zero, and rounding that depends on the order of a floating-point sum.
-- **Not supported:** `$1` parameters, random values, and queries that depend on the current time.
+- **Parameters:** `$1`, `$2` and so on get the types PostgreSQL infers. The same value goes to both queries, and NULL is tried too.
+- **Not supported:** random values, and queries that depend on the current time.
 
 With `--json`, a FAIL includes `setup_sql`: a script that rebuilds the example in an empty database so you can check it yourself.

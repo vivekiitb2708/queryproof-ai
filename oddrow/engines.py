@@ -5,7 +5,7 @@ from contextlib import contextmanager
 import sqlite3
 
 from .engine import FUNCTIONS, QueryResult, _run
-from .generate import ROTATIONS, SHUFFLES, Clues, Data, generate, is_valid, open_database
+from .generate import PARAMETERS, ROTATIONS, SHUFFLES, Clues, Data, generate, is_valid, open_database
 from .schema import Schema
 from .tokens import uses_current_time
 
@@ -37,8 +37,9 @@ class SqliteEngine:
         self.name = f"SQLite {sqlite3.sqlite_version}"
         self.details: dict = {}
 
-    def check(self, old: str, new: str) -> None:
-        """SQLite reports a broken query on the first database, so nothing is needed here."""
+    def check(self, old: str, new: str) -> dict[int, str]:
+        """SQLite reports a broken query on the first database, and has no types for parameters."""
+        return {}
 
     def generate(self, clues: Clues, seed: int, stretch: bool = False) -> Data:
         return generate(self.schema, clues, seed, stretch)
@@ -61,7 +62,8 @@ class SqliteEngine:
         denied = []
         result = _run(sql, "", factory=lambda _: open_database(self.schema, data, layout),
                       table_policy=self.schema.policy, functions=_FUNCTIONS,
-                      on_deny=lambda *what: denied.append(what))
+                      on_deny=lambda *what: denied.append(what),
+                      parameters={str(n): v for n, v in enumerate(data.get(PARAMETERS, [()])[0], 1)})
         if result.status == "OK":
             return result
         name = f"The {which} query"
@@ -78,6 +80,8 @@ class SqliteEngine:
             raise Stop(ERROR, "not_allowed", f"{name} is not a plain SELECT.")
         if result.status == "LIMIT":
             raise Stop(INCONCLUSIVE, "limit", f"{name} reached the time or size limit.")
+        if "binding" in result.detail.lower():
+            raise Stop(INCONCLUSIVE, "unsupported", f"{name} uses parameters that are not written as $1, $2 and so on.")
         if "no such function" in result.detail:
             raise Stop(INCONCLUSIVE, "unsupported", f"{name} uses a function SQLite does not have: {result.detail}.")
         raise Stop(ERROR, f"{which}_query_failed", f"{name} does not run in SQLite: {result.detail}")

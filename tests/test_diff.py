@@ -18,6 +18,19 @@ CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES cust
 """
 ROOT = Path(__file__).resolve().parents[1]
 
+PARAMETER_PAIRS = (
+    ("FAIL", "SELECT id FROM orders WHERE amount > $1", "SELECT id FROM orders WHERE amount >= $1"),
+    ("FAIL", "SELECT id FROM orders WHERE customer_id = $1 AND status = $2 AND placed = $3",
+     "SELECT id FROM orders WHERE customer_id = $1 AND status = $2"),
+    ("FAIL", "SELECT id FROM orders WHERE placed >= $1 AND placed < $2", "SELECT id FROM orders WHERE placed BETWEEN $1 AND $2"),
+    ("FAIL", "SELECT id FROM orders ORDER BY id LIMIT $1", "SELECT id FROM orders ORDER BY id LIMIT $1 + 1"),
+    ("FAIL", "SELECT id FROM orders WHERE status = $1", "SELECT id FROM orders WHERE status = $1 OR $1 IS NULL AND id > $2"),
+    ("PASS", "SELECT id FROM orders WHERE amount > $1", "SELECT id FROM orders WHERE $1 < amount"),
+    ("PASS", "SELECT id FROM orders WHERE status IN ($1, $2)", "SELECT id FROM orders WHERE status = $2 OR status = $1"),
+    ("PASS", "SELECT id FROM orders ORDER BY id LIMIT $1 OFFSET $2",
+     "SELECT id FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY id) n FROM orders) o WHERE n > $2 AND n <= $2 + $1 ORDER BY id"),
+)
+
 class DiffTests(unittest.TestCase):
     def check(self, verdict, old, new, reason=None, ddl=DDL, **options):
         report = diff(old, new, ddl, **options)
@@ -70,6 +83,19 @@ class DiffTests(unittest.TestCase):
         for seed in range(5):
             with self.subTest(seed):
                 self.check("FAIL", f"SELECT COUNT(*) {join} AND v.score > 88", f"SELECT COUNT(*) {join} AND v.score >= 88", ddl=ddl, seed=seed)
+
+    def test_parameters(self):
+        for verdict, old, new in PARAMETER_PAIRS:
+            if "LIMIT $1 OFFSET" in old:
+                continue  # NULL and LIMIT behave differently here in SQLite.
+            for seed in range(3):
+                with self.subTest(old=old, seed=seed):
+                    report = self.check(verdict, old, new, seed=seed)
+                    if verdict == "FAIL":
+                        self.assertGreaterEqual(len(report["counterexample"]["parameters"]), 1)
+                        self.assertIn("With $1 = ", render_text(report))
+        self.check("INCONCLUSIVE", "SELECT id FROM orders WHERE id = ?", "SELECT id FROM orders", "unsupported")
+        self.check("INCONCLUSIVE", "SELECT id FROM orders WHERE id = :id", "SELECT id FROM orders", "unsupported")
 
     def test_large_groups(self):
         self.check("FAIL", "SELECT status FROM orders GROUP BY status HAVING COUNT(*) > 50",

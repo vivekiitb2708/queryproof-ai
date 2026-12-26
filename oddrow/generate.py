@@ -16,9 +16,10 @@ import re
 import sqlite3
 
 from .schema import Column, Schema, Table, quote
-from .tokens import tokens
+from .tokens import highest_parameter, tokens
 
 Data = dict[str, list[tuple]]
+PARAMETERS = "$ parameters"  # Data also holds the values of $1, $2, ... as one row under this name.
 Store = Callable[[Table, list[tuple]], list[tuple]]
 
 _DATE = re.compile(r"(\d{4})-(\d\d)(?:-(\d\d))?(?:[ T].*)?\Z")
@@ -38,11 +39,18 @@ class Values:
 
 
 @dataclass
+class Parameter:
+    kind: str  # A column kind, or "count" for LIMIT and OFFSET
+    column: str | None = None  # Name of the column it is compared with
+
+
+@dataclass
 class Clues(Values):
     sizes: list = field(default_factory=list)
     large_sizes: list = field(default_factory=list)  # Slow, so used only when nothing else works
     exact: dict[str, Values] = field(default_factory=dict)  # Column name: values compared with it
     linked: dict[str, str] = field(default_factory=dict)  # Column name: name of its join group
+    parameters: list[Parameter] = field(default_factory=list)
 
 
 def _near_dates(text: str) -> list[str]:
@@ -109,7 +117,8 @@ def _column_for(found: list, i: int, columns: set[str]) -> str | None:
     return None
 
 
-def find_clues(*queries: str, schema: Schema | None = None) -> Clues:
+def find_clues(*queries: str, schema: Schema | None = None, kinds: dict[int, str] | None = None) -> Clues:
+    """``kinds`` holds parameter types that the database reported."""
     clues, sizes, large = Clues(), [], []
     columns = {c.name.lower() for t in schema.tables for c in t.columns} if schema else set()
     names = columns | ({t.name.lower() for t in schema.tables} if schema else set())
@@ -161,7 +170,26 @@ def find_clues(*queries: str, schema: Schema | None = None) -> Clues:
                         _link(clues.linked, bare(inner), bare(inner))
     clues.numbers, clues.texts, clues.dates = (v[:_MAX_CLUES] for v in (clues.numbers, clues.texts, clues.dates))
     clues.sizes, clues.large_sizes = sizes[:_MAX_CLUES], large[:4]
+    if schema:
+        clues.parameters = _find_parameters(queries, schema, columns, kinds or {})
     return clues
+
+
+def _find_parameters(queries, schema: Schema, columns: set[str], kinds: dict[int, str]) -> list[Parameter]:
+    column_kinds = {c.name.lower(): c.kind for t in reversed(schema.active) for c in t.columns}
+    known: dict[int, Parameter] = {}
+    for query in queries:
+        found = tokens(query)
+        for i, (kind, text) in enumerate(found):
+            if kind != "parameter":
+                continue
+            number = int(text[1:])
+            column = _column_for(found, i, columns)
+            if i and found[i - 1][1] in ("LIMIT", "OFFSET", "FIRST", "NEXT"):
+                known[number] = Parameter("count")
+            elif number not in known or (column and not known[number].column and known[number].kind != "count"):
+                known[number] = Parameter(kinds.get(number) or column_kinds.get(column) or "integer", column)
+    return [known.get(n, Parameter("integer")) for n in range(1, max(map(highest_parameter, queries), default=0) + 1)]
 
 
 def found_as_text(query: str, quoted: str) -> bool:
@@ -341,6 +369,50 @@ class _Chooser:
                     self.joined.setdefault(group, []).extend(r[i] for r in rows if r[i] is not None)
 
 
+def _choose_parameters(schema: Schema, clues: Clues, rng: Random, data: Data) -> tuple:
+    """Values for $1, $2, ... that mostly match stored rows."""
+    # Values from one row per table let several conditions match together.
+    guides = [(t, rng.choice(data[t.name]), data[t.name]) for t in schema.active if data[t.name]]
+    values = []
+    for parameter in clues.parameters:
+        kind = parameter.kind
+        if kind == "count":
+            values.append(rng.choice((0, 1, 1, 2, 2, 3, 5)))
+            continue
+        near, stored = [], []
+        for table, guide, rows in guides:
+            for i, column in enumerate(table.columns):
+                if column.name.lower() == parameter.column:
+                    near.append(_convert(kind, guide[i]) if guide[i] is not None else None)
+                    stored += [_convert(kind, row[i]) for row in rows if row[i] is not None]
+        near, stored = [v for v in near if v is not None], [v for v in stored if v is not None]
+        roll = rng.random()
+        if roll < 0.04:
+            values.append(None)
+        elif near and roll < 0.6:
+            values.append(rng.choice(near))
+        elif stored and roll < 0.75:
+            values.append(rng.choice(stored))
+        elif stored and roll < 0.85:
+            values.append(_neighbour(kind, rng.choice(stored), rng.choice((-1, 1))))
+        else:
+            ordinary, suggested = _pools(Column(parameter.column or "", kind, True), clues)
+            values.append(rng.choice(suggested if suggested and rng.random() < 0.6 else ordinary))
+    return tuple(values)
+
+
+def _neighbour(kind: str, value, step: int):
+    """A value just above or below."""
+    if kind in ("integer", "exact", "decimal", "real"):
+        return value + step
+    if kind in ("date", "timestamp", "timestamptz"):
+        try:
+            return (date.fromisoformat(value[:10]) + timedelta(days=step)).isoformat() + value[10:]
+        except (ValueError, OverflowError):
+            return value
+    return value
+
+
 def choose_rows(schema: Schema, clues: Clues, seed: int, store: Store, stretch: bool = False) -> Data:
     """Choose rows. ``store`` saves a table's rows and returns those the database accepted.
 
@@ -398,6 +470,8 @@ def choose_rows(schema: Schema, clues: Clues, seed: int, store: Store, stretch: 
             rows.append(tuple(row[n] for n in names))
         data[table.name] = store(table, rows) if rows else []
         chooser.remember(table, data[table.name])
+    if clues.parameters:
+        data[PARAMETERS] = [_choose_parameters(schema, clues, rng, data)]
     return data
 
 

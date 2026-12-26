@@ -33,6 +33,8 @@ def render_text(report: dict) -> str:
         empty = [t["name"] for t in example["tables"] if not t["rows"]]
         parts.append("With this data:")
         parts += [f"{t['name']}\n{_table(t['columns'], t['rows'])}" for t in used]
+        if example.get("parameters"):
+            parts.append("With " + ", ".join(f"${n} = {_cell(v)}" for n, v in enumerate(example["parameters"], 1)))
         if empty:
             parts.append("Empty tables: " + ", ".join(empty))
         parts += [_answer("Old query returns", example["old"]), _answer("New query returns", example["new"])]

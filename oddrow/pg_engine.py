@@ -16,10 +16,10 @@ import time
 
 from .engine import MAX_ROWS, QueryResult
 from .engines import DATA_ERROR, ERROR, INCONCLUSIVE, Stop
-from .generate import ROTATIONS, SHUFFLES, Clues, Data, arrange, choose_rows
+from .generate import PARAMETERS, ROTATIONS, SHUFFLES, Clues, Data, arrange, choose_rows
 from .schema import (_STATEMENT, MAX_COLUMNS, MAX_SCHEMA, MAX_TABLES, Column, ForeignKey, Schema, SchemaError,
                      Table, _statements, _strip_leading, is_index, quote)
-from .tokens import tokens, uses_current_time_postgres
+from .tokens import highest_parameter, tokens, uses_current_time_postgres
 
 VERSION = 17
 DSN_VARIABLE = "ODDROW_PG_DSN"
@@ -32,6 +32,9 @@ _STALE_SECONDS = 3600
 _KINDS = {"int2": "integer", "int4": "integer", "int8": "integer", "float4": "real", "float8": "real",
           "text": "text", "varchar": "text", "bpchar": "text", "bool": "boolean", "date": "date",
           "timestamp": "timestamp", "timestamptz": "timestamptz"}
+_PARAMETER_KINDS = {20: "integer", 21: "integer", 23: "integer", 700: "real", 701: "real", 1700: "exact",
+                    25: "text", 1042: "text", 1043: "text", 16: "boolean", 1082: "date",
+                    1114: "timestamp", 1184: "timestamptz"}
 _INTEGER_OIDS, _FLOAT_OIDS, _NUMERIC_OID, _BOOL_OID = {20, 21, 23, 26}, {700, 701}, 1700, 16
 
 
@@ -215,11 +218,13 @@ def _stored(kind: str, value):
 def _literal(value) -> str:
     if value is None:
         return "NULL"
-    if isinstance(value, bool):
-        return "TRUE" if value else "FALSE"
-    if isinstance(value, (int, float, Decimal)):
-        return str(value)
+    if isinstance(value, (bool, int, float, Decimal)):
+        return _text(value)
     return "'" + value.replace("'", "''") + "'"
+
+
+def _text(value) -> str:
+    return str(value).upper() if isinstance(value, bool) else str(value)
 
 
 def _parse(raw: bytes | None, oid: int):
@@ -298,6 +303,8 @@ class PostgresEngine:
             return rows if attempt(table, rows) else [row for row in rows if attempt(table, [row])]
 
         data = choose_rows(self.schema, clues, seed, store, stretch)
+        if PARAMETERS in data:
+            data[PARAMETERS] = [tuple(_stored(p.kind, v) for p, v in zip(clues.parameters, data[PARAMETERS][0]))]
         self._loaded = (data, 0)
         return data
 
@@ -326,15 +333,30 @@ class PostgresEngine:
 
     # Running queries
 
-    def check(self, old: str, new: str) -> None:
+    def check(self, old: str, new: str) -> dict[int, str]:
         """Find queries that PostgreSQL rejects before any rows exist.
 
         A query that only stops with a data error is fine: x / COUNT(*) fails on empty
-        tables and works on others.
+        tables and works on others. Returns the kind of value that each parameter takes.
         """
         empty = {t.name: [] for t in self.schema.tables}
+        count = max(highest_parameter(old), highest_parameter(new))
+        if count:
+            empty[PARAMETERS] = [(None,) * count]
+        kinds: dict[int, str] = {}
         for sql, which in ((old, "old"), (new, "new")):
             self.query(sql, which, empty)
+            if highest_parameter(sql):
+                self._conn.pgconn.prepare(b"", sql.encode())  # It ran just now, so this works.
+                described = self._conn.pgconn.describe_prepared(b"")
+                for i in range(described.nparams):
+                    oid = described.param_type(i)
+                    if oid not in _PARAMETER_KINDS:
+                        shown = self._conn.execute("SELECT format_type(%s, NULL)", (oid,)).fetchone()[0]
+                        raise Stop(INCONCLUSIVE, "unsupported", f"The {which} query's parameter ${i + 1} has the type "
+                                                                f"'{shown}', which is not supported yet.")
+                    kinds.setdefault(i + 1, _PARAMETER_KINDS[oid])
+        return kinds
 
     def query(self, sql: str, which: str, data: Data, layout: int = 0) -> QueryResult:
         psycopg = _driver()
@@ -348,7 +370,13 @@ class PostgresEngine:
         fetch = f"FETCH FORWARD {MAX_ROWS + 1} FROM oddrow_rows; ROLLBACK TO SAVEPOINT one_query"
         try:
             cursor = self._conn.cursor()
-            if sql in self._single:
+            count = highest_parameter(sql)
+            if count:
+                self._conn.execute(start)
+                values = [None if v is None else _text(v) for v in data[PARAMETERS][0][:count]]
+                psycopg.RawCursor(self._conn).execute(declare, values)
+                cursor.execute(fetch)
+            elif sql in self._single:
                 cursor.execute(f"{start}; {declare}; {fetch}")
             else:
                 self._conn.execute(start)
@@ -383,9 +411,6 @@ class PostgresEngine:
             return QueryResult(DATA_ERROR, [], [], message)
         if code in ("57014", "55P03") or code[:2] in ("53", "54"):
             raise Stop(INCONCLUSIVE, "limit", f"{name} reached the time or size limit.") from exc
-        if code == "42P02" or (code == "08P01" and "parameters" in message):
-            raise Stop(INCONCLUSIVE, "unsupported",
-                       f"{name} uses parameters such as $1. Replace them with example values.") from exc
         if code in ("42501", "25006") or "DECLARE CURSOR" in message or "INTO is not allowed" in message:
             raise Stop(ERROR, "not_allowed", f"{name} is not allowed: {message}") from exc
         if not code or code[:2] in ("08", "57", "58", "XX"):
@@ -402,6 +427,8 @@ class PostgresEngine:
                 columns = ", ".join(quote(c.name) for c in table.columns)
                 rows = ",\n  ".join("(" + ", ".join(map(_literal, row)) + ")" for row in data[table.name])
                 lines.append(f"INSERT INTO {quote(table.name)} ({columns}) OVERRIDING SYSTEM VALUE VALUES\n  {rows};")
+        for n, value in enumerate(data.get(PARAMETERS, [()])[0], 1):
+            lines.append(f"-- Run both queries with ${n} = " + _literal(value).replace("\n", " "))
         return "\n".join(lines) + "\n"
 
     @contextmanager

@@ -47,6 +47,7 @@ flowchart LR
 
 - Row order is compared when the old query has a top-level `ORDER BY`. Use `--ordered` or `--unordered` to override.
 - SQLite enforces your keys, `NOT NULL`, `UNIQUE` and `CHECK` rules, so a counterexample always fits your schema.
+- Queries can use `$1`, `$2` and so on. OddRow chooses the values, mostly from the generated rows, and shows them in the report. Other styles, such as `?` and `:name`, are not supported yet.
 - A `TEXT` column compared with a date literal is assumed to hold dates. The report says so.
 - The same seed gives the same result. Try another `--seed` to search different data.
 

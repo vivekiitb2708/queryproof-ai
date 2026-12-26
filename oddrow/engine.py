@@ -29,7 +29,7 @@ class ResourceLimit(Exception):
     pass
 
 def _run(sql: str, fixture: str, *, factory=make_db, table_policy=TABLES, explain=False,
-         functions=FUNCTIONS, on_deny=None) -> QueryResult:
+         functions=FUNCTIONS, on_deny=None, parameters=()) -> QueryResult:
     if not isinstance(sql, str) or not sql.strip() or len(sql) > MAX_SQL:
         return QueryResult("INVALID", [], [], "SQL must be nonempty and at most 12,000 characters.")
     db = factory(fixture)
@@ -64,7 +64,7 @@ def _run(sql: str, fixture: str, *, factory=make_db, table_policy=TABLES, explai
         db.setlimit(sqlite3.SQLITE_LIMIT_COMPOUND_SELECT, 20)
         db.set_authorizer(authorize)
         db.set_progress_handler(progress, 100)
-        cur = db.execute(("EXPLAIN QUERY PLAN " if explain else "") + sql)
+        cur = db.execute(("EXPLAIN QUERY PLAN " if explain else "") + sql, parameters)
         if cur.description is None:
             return QueryResult("UNSAFE", [], [], "No tabular result.")
         rows = []
