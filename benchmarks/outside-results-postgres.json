@@ -5,9 +5,9 @@
   {
    "pair": "aggregates/array_agg_over_sorted_subquery.sql",
    "label": "not-equivalent",
-   "verdict": "FAIL",
-   "reason": "different",
-   "message": "1 row from the old query and 1 row from the new query do not match."
+   "verdict": "INCONCLUSIVE",
+   "reason": "rounding",
+   "message": "The answers differ only by tiny decimal rounding. Set a tolerance if that is acceptable."
   },
   {
    "pair": "aggregates/avg_over_integers_having.sql",
@@ -96,16 +96,16 @@
   {
    "pair": "aggregates/group_key_pinned_by_param.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in PostgreSQL 17: inconsistent types deduced for parameter $1"
   },
   {
    "pair": "aggregates/grouped_max_over_equal_arrays_keeps_one.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'numrange[]' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "aggregates/grouping_is_the_mask_of_the_left_out.sql",
@@ -201,23 +201,23 @@
   {
    "pair": "aggregates/max_over_equal_arrays_keeps_one.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'numrange[]' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "aggregates/max_over_integer_arrays_is_the_antijoin.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'integer[]' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "aggregates/min_over_equal_arrays_keeps_one.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'numrange[]' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "aggregates/numeric_max_over_sorted_subquery.sql",
@@ -243,9 +243,9 @@
   {
    "pair": "aggregates/range_agg_over_sorted_subquery.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "u.n: type 'numrange' is not supported yet"
+   "verdict": "INCONCLUSIVE",
+   "reason": "unstable",
+   "message": "The answers differed only where the SQL leaves row order open, such as ties or LIMIT without a complete ORDER BY."
   },
   {
    "pair": "aggregates/regr_avgx_over_integers_swapped.sql",
@@ -434,14 +434,14 @@
    "label": "equivalent",
    "verdict": "PASS",
    "reason": "no_difference_found",
-   "message": "No difference found in 149 generated databases."
+   "message": "No difference found in 148 generated databases."
   },
   {
    "pair": "arithmetic/exp_overflow.sql",
    "label": "equivalent",
    "verdict": "PASS",
    "reason": "no_difference_found",
-   "message": "No difference found in 44 generated databases."
+   "message": "No difference found in 99 generated databases."
   },
   {
    "pair": "arithmetic/integer_division_constant.sql",
@@ -525,14 +525,14 @@
    "label": "equivalent",
    "verdict": "PASS",
    "reason": "no_difference_found",
-   "message": "No difference found in 93 generated databases."
+   "message": "No difference found in 81 generated databases."
   },
   {
    "pair": "arithmetic/power_zero_to_negative.sql",
    "label": "equivalent",
    "verdict": "PASS",
    "reason": "no_difference_found",
-   "message": "No difference found in 149 generated databases."
+   "message": "No difference found in 146 generated databases."
   },
   {
    "pair": "arithmetic/prefix_abs_operator.sql",
@@ -600,9 +600,9 @@
   {
    "pair": "booleans/null_guard_in_where.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "booleans/projected_not_eq_as_ne.sql",
@@ -614,9 +614,9 @@
   {
    "pair": "booleans/projected_null_guard.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "calls/abs_of_a_case_cvc5_models_wrongly.sql",
@@ -642,9 +642,9 @@
   {
    "pair": "calls/json_returning.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'json' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "calls/named_argument.sql",
@@ -705,16 +705,16 @@
   {
    "pair": "casts/array_cast_to_bit_vs_cast_to_quoted_bit.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.bs: type 'bit(4)[]' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "casts/array_cast_to_bit_vs_cast_to_quoted_bit_declared.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.bs: type 'bit(4)[]' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "casts/bigint_cast_on_bigint_column.sql",
@@ -726,23 +726,23 @@
   {
    "pair": "casts/cast_to_bit_vs_cast_to_bit_1.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.b: type 'bit(4)' is not supported yet"
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
   },
   {
    "pair": "casts/cast_to_bit_vs_cast_to_quoted_bit.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.b: type 'bit(4)' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "casts/cast_to_bpchar_array_vs_bpchar.sql",
    "label": "not-equivalent",
    "verdict": "PASS",
    "reason": "no_difference_found",
-   "message": "No difference found in 30 generated databases."
+   "message": "No difference found in 29 generated databases."
   },
   {
    "pair": "casts/cast_to_char_vs_cast_to_bpchar.sql",
@@ -796,37 +796,37 @@
   {
    "pair": "casts/literal_cast_to_bit_vs_cast_to_quoted_bit.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.b: type 'bit(4)' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "casts/literal_cast_to_json_vs_cast_to_jsonb.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.u: type 'uuid' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/literal_cast_to_quoted_char_vs_cast_to_name.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.u: type 'uuid' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "casts/literal_cast_to_uuid_vs_cast_to_name.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.u: type 'uuid' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "casts/literal_cast_to_uuid_vs_cast_to_quoted_uuid.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.u: type 'uuid' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/nchar_varying_is_not_an_alias.sql",
@@ -838,170 +838,170 @@
   {
    "pair": "casts/null_cast_to_json_vs_cast_to_jsonb.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.u: type 'uuid' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_beside_a_bare_select_item.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "casts/param_cast_beside_a_between_subject.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "casts/param_cast_beside_a_comparison_of_two_parameters.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_beside_a_comparison_with_a_number.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_beside_a_comparison_with_a_string.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "casts/param_cast_beside_a_date_call.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_beside_a_derived_table_column.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "casts/param_cast_beside_a_function_argument.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_beside_a_null_test.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.u: type 'uuid' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_beside_an_in_list_a_cast_widens.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_beside_an_in_list_a_number_widens.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "casts/param_cast_beside_an_in_list_a_parameter_widens.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_beside_an_in_list_a_timestamp_widens.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "casts/param_cast_in_a_row_comparison.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_in_a_set_operation_branch.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_of_a_between_subject.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_a_bit_with_a_length.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.b: type 'bit(3)' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "casts/param_cast_to_a_bit_with_no_length.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.b: type 'bit(1)' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_a_date_array_beside_a_timestamp_column.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "casts/param_cast_to_a_date_beside_a_timestamp_column.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "casts/param_cast_to_a_range_against_a_bare_parameter.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_a_standard_array_with_a_typmod.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.tags: type 'character varying(3)[]' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_a_timestamp_beside_a_date_column.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "casts/param_cast_to_an_array_beside_a_text_column.sql",
@@ -1013,9 +1013,9 @@
   {
    "pair": "casts/param_cast_to_an_array_in_the_select_list.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query stops with an error where the old query gives an answer: invalid input syntax for type bigint: \"{\"1\",\"1\"}\"."
   },
   {
    "pair": "casts/param_cast_to_an_array_is_not_its_element.sql",
@@ -1027,65 +1027,65 @@
   {
    "pair": "casts/param_cast_to_an_array_of_the_columns_type.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_an_array_with_a_typmod.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_bigint_in_a_limit.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_float4_beside_a_double_column.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_jsonb_against_uuid.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query stops with an error where the old query gives an answer: invalid input syntax for type uuid: \"{\"a\": \"x\", \"b\": null}\"."
   },
   {
    "pair": "casts/param_cast_to_text_in_a_like.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_the_columns_own_type.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.u: type 'uuid' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_the_type_of_the_cast_it_is_compared_with.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_timestamptz_beside_a_timestamp_column.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/param_cast_to_timetz_beside_a_time_with_time_zone_column.sql",
@@ -1098,15 +1098,15 @@
    "pair": "casts/param_cast_twice_in_two_orders.sql",
    "label": "not-equivalent",
    "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
   },
   {
    "pair": "casts/param_varchar_vs_text.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/row_of_bigint_cast.sql",
@@ -1125,9 +1125,9 @@
   {
    "pair": "casts/unbounded_varchar_param_cast.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "casts/varchar_typmod_column.sql",
@@ -1426,37 +1426,37 @@
   {
    "pair": "distinct/integer_array_distinct.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.a: type 'integer[]' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "distinct/interval_distinct_over_sorted_subquery.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "u.n: type 'interval' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "distinct/interval_intersect_merges_spellings.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'interval' is not supported yet"
+   "verdict": "INCONCLUSIVE",
+   "reason": "unstable",
+   "message": "The answers differed only where the SQL leaves row order open, such as ties or LIMIT without a complete ORDER BY."
   },
   {
    "pair": "distinct/interval_union_merges_spellings.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'interval' is not supported yet"
+   "verdict": "INCONCLUSIVE",
+   "reason": "unstable",
+   "message": "The answers differed only where the SQL leaves row order open, such as ties or LIMIT without a complete ORDER BY."
   },
   {
    "pair": "distinct/jsonb_distinct_over_sorted_subquery.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "u.n: type 'jsonb' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "distinct/not_null_unique_key.sql",
@@ -1475,9 +1475,9 @@
   {
    "pair": "distinct/numeric_array_distinct_merges_scales.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.a: type 'numeric[]' is not supported yet"
+   "verdict": "INCONCLUSIVE",
+   "reason": "unstable",
+   "message": "The answers differed only where the SQL leaves row order open, such as ties or LIMIT without a complete ORDER BY."
   },
   {
    "pair": "distinct/numeric_distinct_on_over_sorted_subquery.sql",
@@ -1552,9 +1552,9 @@
   {
    "pair": "joins/chain_of_key_joins_vs_exists.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "joins/chain_through_a_non_key_join_vs_exists.sql",
@@ -1596,7 +1596,7 @@
    "label": "not-equivalent",
    "verdict": "FAIL",
    "reason": "different",
-   "message": "The new query returns 1 row that the old query does not."
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "joins/derived_table_join_commutes.sql",
@@ -1622,9 +1622,9 @@
   {
    "pair": "joins/lateral_filter_bare_names_and_an_unlisted_column.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "joins/lateral_filter_beside_the_join_condition.sql",
@@ -1650,9 +1650,9 @@
   {
    "pair": "joins/lateral_filter_is_the_join_on_it.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "s.chunk_ids: type 'integer[]' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "joins/lateral_filter_left_against_inner.sql",
@@ -1776,16 +1776,16 @@
   {
    "pair": "json/arrow_precedence_under_false.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
   },
   {
    "pair": "json/extract_path_vs_key_lookup.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "json/jsonb_build_object_key_order.sql",
@@ -1797,16 +1797,16 @@
   {
    "pair": "json/jsonb_literal_key_order.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "json/jsonb_literal_whitespace.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "json/key_lookup_beside_collated_column.sql",
@@ -1818,51 +1818,51 @@
   {
    "pair": "json/key_vs_path_lookup.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "json/path_operator_vs_braced_key.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "json/path_operator_vs_extract_path.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "json/quoted_comma_path_element_vs_two_elements.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "json/quoted_path_element_vs_extract_path.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "json/rows_of_two_equal_jsonb_values.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "docs.labels: type 'jsonb' is not supported yet"
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
   },
   {
    "pair": "json/text_path_operator_vs_extract_path_text.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "limits/long_arithmetic_chain.sql",
@@ -2056,16 +2056,16 @@
   {
    "pair": "literals/string_coerced_to_numeric.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "not_tested",
-   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "locking/lock_moved_into_a_cte.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "ERROR",
+   "reason": "not_allowed",
+   "message": "The old query is not allowed: cannot execute SELECT FOR UPDATE in a read-only transaction"
   },
   {
    "pair": "locking/skip_locked_dropped.sql",
@@ -2210,9 +2210,9 @@
   {
    "pair": "names/inferred_seeded_count_star_param.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "names/inferred_seeded_quoted_column.sql",
@@ -2392,9 +2392,9 @@
   {
    "pair": "names/temp_schema_table_shadows.sql",
    "label": "not-equivalent",
-   "verdict": "FAIL",
-   "reason": "different",
-   "message": "The new query returns 1 row that the old query does not."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "names/undeclared_quoted_table_borrows_key.sql",
@@ -2408,7 +2408,7 @@
    "label": "not-equivalent",
    "verdict": "FAIL",
    "reason": "different",
-   "message": "The new query leaves out 1 row that the old query returns."
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "names/unnamed_cast_column.sql",
@@ -2532,9 +2532,9 @@
   {
    "pair": "nulls/upper_of_an_unbounded_range.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.r: type 'int4range' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "nulls/upper_of_text_is_null_only_on_null.sql",
@@ -2665,23 +2665,23 @@
   {
    "pair": "pagination/first_by_an_unpinned_key_is_not_the_minimum.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "pagination/first_of_a_sorted_column_is_its_minimum.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "pagination/limit_param_one_side.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The new query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "pagination/limit_parenthesized_ties.sql",
@@ -2714,23 +2714,23 @@
   {
    "pair": "pagination/offset_param.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "pagination/probe_under_a_limit_is_exists.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "pagination/scalar_probe_returns_a_row_where_the_slice_has_none.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "pagination/sort_key_pinned_by_a_literal.sql",
@@ -2742,23 +2742,23 @@
   {
    "pair": "pagination/sort_key_the_filter_only_bounds.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "pagination/sort_key_the_filter_pins.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "pagination/sort_keys_after_a_key.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "pagination/tiebreak_after_a_column_that_is_no_key.sql",
@@ -2777,51 +2777,51 @@
   {
    "pair": "params/arity_misaligned.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in PostgreSQL 17: could not determine data type of parameter $1"
   },
   {
    "pair": "params/avg_parameter_rewrite.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "params/avg_parameter_rewrite_inferred.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "params/coalesce_boolean_parameter.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "params/coalesce_boolean_parameter_in_aggregate.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "params/dead_exists_param.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in PostgreSQL 17: could not determine data type of parameter $1"
   },
   {
    "pair": "params/dead_exists_param_used_elsewhere.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query stops with an error where the old query gives an answer: invalid input syntax for type integer: \"a\"."
   },
   {
    "pair": "params/dollar_in_string_literal.sql",
@@ -2833,51 +2833,51 @@
   {
    "pair": "params/in_subquery_parameter_rewrite.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "params/null_parameter_counted.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "params/null_parameter_not_distinct_from.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "params/null_parameter_optional_filter.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "params/numeric_expression_parameter.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "params/numeric_expression_parameter_rewrite.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "params/parameter_cast_to_another_type.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "refusals/aggregate_in_order_by.sql",
@@ -2910,9 +2910,9 @@
   {
    "pair": "refusals/array_slice.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.arr: type 'integer[]' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "refusals/columns_differing_in_case.sql",
@@ -3036,9 +3036,9 @@
   {
    "pair": "refusals/srf_in_a_subquery_with_from.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "u.tags: type 'text[]' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "refusals/srf_in_exists.sql",
@@ -3057,9 +3057,9 @@
   {
    "pair": "refusals/srf_in_order_by.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.ta: type 'integer[]' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "refusals/srf_in_select_list.sql",
@@ -3113,9 +3113,9 @@
   {
    "pair": "refusals/unnest_in_select_list.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.arr: type 'integer[]' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "refusals/window_function.sql",
@@ -3183,9 +3183,9 @@
   {
    "pair": "schemas/bare_against_a_schema_the_ddl_never_names.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "ERROR",
+   "reason": "new_query_failed",
+   "message": "The new query does not run in PostgreSQL 17: relation \"s.t\" does not exist"
   },
   {
    "pair": "schemas/bare_against_the_schema_a_reference_names_it_by.sql",
@@ -3253,16 +3253,16 @@
   {
    "pair": "subqueries/any_over_the_rows_of_unnest_in_a_filter.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.tags: type 'text[]' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "subqueries/array_subquery_reversed_order.sql",
    "label": "not-equivalent",
-   "verdict": "FAIL",
-   "reason": "different",
-   "message": "1 row from the old query and 1 row from the new query do not match."
+   "verdict": "INCONCLUSIVE",
+   "reason": "rounding",
+   "message": "The answers differ only by tiny decimal rounding. Set a tolerance if that is acceptable."
   },
   {
    "pair": "subqueries/compare_with_null_scalar_subquery.sql",
@@ -3288,30 +3288,30 @@
   {
    "pair": "subqueries/first_row_with_nulls_first_is_not_the_minimum.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "subqueries/first_rows_of_two_sorted_columns_are_one_aggregation.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "subqueries/in_against_a_join_over_a_shared_slice.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "subqueries/in_against_a_join_over_a_slice_with_no_key.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "subqueries/in_distinct_limit.sql",
@@ -3344,16 +3344,16 @@
   {
    "pair": "subqueries/in_rows_of_an_element_function_with_and_without_distinct.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "docs.labels: type 'jsonb' is not supported yet"
+   "verdict": "INCONCLUSIVE",
+   "reason": "not_tested",
+   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
   },
   {
    "pair": "subqueries/in_rows_of_unnest_projected_against_any.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.tags: type 'text[]' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "subqueries/in_timestamp_against_date_column.sql",
@@ -3379,51 +3379,51 @@
   {
    "pair": "subqueries/last_row_of_a_not_null_column_is_the_maximum.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "subqueries/last_row_with_nulls_first_is_not_the_maximum.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "subqueries/last_row_with_nulls_last_is_the_maximum.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "subqueries/not_in_rows_of_unnest_against_all_over_the_array.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.tags: type 'text[]' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "subqueries/not_in_rows_of_unnest_against_all_over_them.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "subqueries/not_in_rows_of_unnest_of_a_null_array.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.tags: type 'text[]' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query leaves out 1 row that the old query returns."
   },
   {
    "pair": "subqueries/not_in_rows_of_unnest_under_a_not.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "subqueries/scalar_aggregate_over_no_rows.sql",
@@ -3505,16 +3505,16 @@
   {
    "pair": "temporal/date_eq_param_vs_half_open.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "temporal/date_of_a_timestamp_eq_param_vs_half_open_under_several_filters.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "temporal/date_plus_one_gt_self.sql",
@@ -3547,9 +3547,9 @@
   {
    "pair": "temporal/interval_equal_spans.sql",
    "label": "equivalent",
-   "verdict": "FAIL",
-   "reason": "different",
-   "message": "1 row from the old query and 1 row from the new query do not match."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "temporal/nullif_timestamp_timestamptz.sql",
@@ -3568,37 +3568,37 @@
   {
    "pair": "temporal/several_parameter_filters_reordered.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "temporal/several_parameter_filters_reordered_with_quoted_names.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "temporal/timestamp_cast_to_date_vs_one_day_range.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "temporal/timestamp_cast_to_date_vs_one_day_range_under_several_filters.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "temporal/timestamp_cast_to_date_vs_one_day_range_with_quoted_names.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "temporal/timestamptz_utc_date.sql",
@@ -3617,9 +3617,9 @@
   {
    "pair": "types/array_equality_keeps_scale.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.a: type 'numeric[]' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/array_of_a_parameter_beside_a_text_column_is_refused.sql",
@@ -3645,37 +3645,37 @@
   {
    "pair": "types/box_equality_not_transitive.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.a: type 'box' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/box_function_equality_not_transitive.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.o: type 'point' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/box_join_cast_to_text.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.a: type 'box' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/bytea_join_substitution.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.h: type 'bytea' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/case_of_untyped_parameters_is_text.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/case_with_a_bare_null_branch_is_boolean.sql",
@@ -3687,9 +3687,9 @@
   {
    "pair": "types/case_with_one_typed_result_keeps_its_type.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/cast_of_integer_vs_decimal_literal.sql",
@@ -3834,23 +3834,23 @@
   {
    "pair": "types/interval_column.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'interval' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/interval_join_cast_to_text.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'interval' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/interval_join_date_arithmetic.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'interval' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/interval_literal_arithmetic_still_proved.sql",
@@ -3862,44 +3862,44 @@
   {
    "pair": "types/interval_literal_substituted_in_cast.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'interval' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/interval_literals_equal_under_filter.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'interval' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/jsonb_join_cast_to_text.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.x: type 'jsonb' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/jsonb_join_text_extraction.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.j: type 'jsonb' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/literal_read_as_one_float_type.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "not_tested",
-   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/literal_read_as_two_float_types.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "not_tested",
-   "message": "Both queries gave the same answer every time, whatever the data, so the comparison tested nothing."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/max_under_two_collations.sql",
@@ -3925,16 +3925,16 @@
   {
    "pair": "types/nullif_typed_parameter_beside_an_integer.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/nullif_untyped_parameter_takes_the_first_arguments_type.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/numeric_coalesce_behind_derived_table.sql",
@@ -4016,51 +4016,51 @@
   {
    "pair": "types/numrange_distinct_cast_to_text.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.a: type 'numrange' is not supported yet"
+   "verdict": "INCONCLUSIVE",
+   "reason": "unstable",
+   "message": "The answers differed only where the SQL leaves row order open, such as ties or LIMIT without a complete ORDER BY."
   },
   {
    "pair": "types/numrange_join_cast_to_text.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.a: type 'numrange' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/oid_column_against_a_negative_integer.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.o: type 'oid' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "types/oid_column_against_a_negative_integer_inferred.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.o: type 'oid' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "types/point_is_not_an_integer.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.p: type 'point' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/point_subscript_cast_to_text.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.p: type 'point' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/range_is_not_an_integer.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.r: type 'int4range' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/row_equality_is_field_by_field.sql",
@@ -4156,44 +4156,44 @@
   {
    "pair": "types/substring_from_a_parameter_is_the_regex_form.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query stops with an error where the old query gives an answer: invalid input syntax for type integer: \"a\"."
   },
   {
    "pair": "types/substring_over_bytea_is_bytea.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "tb.b: type 'bytea' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/substring_quoted_call_integer_parameter_is_the_position_form.sql",
    "label": "equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/substring_quoted_call_parameter_is_the_regex_form.sql",
    "label": "not-equivalent",
-   "verdict": "INCONCLUSIVE",
-   "reason": "unsupported",
-   "message": "The old query uses parameters such as $1. Replace them with example values."
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query stops with an error where the old query gives an answer: invalid input syntax for type integer: \"a\"."
   },
   {
    "pair": "types/time_column_rows.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "shifts.starts: type 'time without time zone' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "The new query returns 1 row that the old query does not."
   },
   {
    "pair": "types/trim_over_bytea_is_bytea.sql",
    "label": "not-equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "tb.b: type 'bytea' is not supported yet"
+   "verdict": "FAIL",
+   "reason": "different",
+   "message": "1 row from the old query and 1 row from the new query do not match."
   },
   {
    "pair": "types/true_vs_one.sql",
@@ -4254,16 +4254,16 @@
   {
    "pair": "types/uuid_join_cast_to_text.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "t.a: type 'uuid' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/uuid_param_identity.sql",
    "label": "equivalent",
-   "verdict": "ERROR",
-   "reason": "schema",
-   "message": "version.id: type 'uuid' is not supported yet"
+   "verdict": "PASS",
+   "reason": "no_difference_found",
+   "message": "No difference found in 200 generated databases."
   },
   {
    "pair": "types/values_integer_beside_numeric.sql",

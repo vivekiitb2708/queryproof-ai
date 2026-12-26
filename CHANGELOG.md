@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- PostgreSQL: `uuid`, `interval`, `json`, `jsonb`, `bytea`, `bit`, `time`, `inet`, `oid`, `point`, `box`, ranges and arrays are supported. Unsupported types matter only in tables that a query uses.
+- PostgreSQL: intervals and JSON compare by value. `1 day` and `24 hours` were reported as different before.
 - Queries can use `$1`, `$2` and so on, in both engines. OddRow chooses the values, uses the same ones in both queries, and shows them with every difference. PostgreSQL support now needs `psycopg` 3.2.
 - `oddrow diff` reaches far more differences. Values in the queries are now tied to the columns they are compared with, so one row can meet several exact conditions at once. Larger groups are tried when nothing else changes the answer. The same seed gives different data than before.
 - Schemas can contain `CREATE INDEX` and `CREATE UNIQUE INDEX`.
