@@ -457,7 +457,8 @@ def choose_rows(schema: Schema, clues: Clues, seed: int, store: Store, stretch: 
                        for key, where, _, _ in keys):
                 continue
             for columns, seen in zip(table.unique_sets, taken):
-                if tuple(row[c] for c in columns) in seen:  # Give a repeated key a new value.
+                key = tuple(row[c] for c in columns)
+                if None not in key and key in seen:  # Give a repeated key a new value.
                     free = [c for c in table.columns if c.name in columns and c.name not in in_keys and c.kind != "boolean"]
                     if free:
                         row[free[-1].name] = _unique_value(free[-1], 100 + position)
