@@ -15,7 +15,7 @@ import time
 
 from .engine import QueryResult, _cell
 from .engines import DATA_ERROR, ERROR, FAIL, INCONCLUSIVE, PASS, SqliteEngine, Stop
-from .generate import Data, find_clues, infer_dates, limit_to_needed
+from .generate import PARAMETERS, Clues, Data, find_clues, infer_dates, limit_to_needed
 from .schema import Schema, read_schema
 from .tokens import has_top_level_order, reads_a_table
 
@@ -209,14 +209,13 @@ def _compare(engine, old: str, new: str, ordered: bool | None, tolerance: float,
             if engine.changes_by_itself(sql):
                 raise Stop(INCONCLUSIVE, "unsupported",
                             f"The {which} query depends on the current time, so its answer cannot be repeated.")
-        engine.check(old, new)
-        return _search(pair, report, finish, datasets, seed, time.monotonic() + time_limit)
+        clues = find_clues(old, new, kinds=engine.check(old, new), schema=engine.schema)
+        return _search(pair, clues, report, finish, datasets, seed, time.monotonic() + time_limit)
     except Stop as stop:
         return finish(*stop.args)
 
 
-def _search(pair: _Pair, report: dict, finish, datasets: int, seed: int, deadline: float) -> dict:
-    clues = find_clues(pair.old, pair.new, schema=pair.engine.schema)
+def _search(pair: _Pair, clues: Clues, report: dict, finish, datasets: int, seed: int, deadline: float) -> dict:
     answers_seen = set()
     rounding = False
     # If the answer never changes, keep looking for data that the queries react to.
@@ -233,7 +232,8 @@ def _search(pair: _Pair, report: dict, finish, datasets: int, seed: int, deadlin
             report["datasets_failed"] += 1
             continue
         report["column_names_differ"] = old.columns != new.columns
-        report["max_rows_per_table"] = max(report["max_rows_per_table"], *map(len, data.values()))
+        report["max_rows_per_table"] = max(report["max_rows_per_table"], 
+                                           *(len(data[t.name]) for t in pair.engine.schema.tables))
         if kind == "different":  # Look harder for an open row order before reporting it.
             kind, old, new = pair.outcome(data, thorough=True)
         if kind == "different":
@@ -249,6 +249,8 @@ def _search(pair: _Pair, report: dict, finish, datasets: int, seed: int, deadlin
                 "tables": [{"name": t.name, "columns": [c.name for c in t.columns],
                             "rows": _plain(data[t.name])} for t in pair.engine.schema.tables],
                 "old": _answer(old), "new": _answer(new)}
+            if PARAMETERS in data:
+                report["counterexample"]["parameters"] = _plain(data[PARAMETERS])[0]
             script = pair.engine.script(data)
             if script:
                 report["counterexample"]["setup_sql"] = script

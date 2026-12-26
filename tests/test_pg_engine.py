@@ -12,6 +12,7 @@ from unittest import mock
 from oddrow import diff
 from oddrow.pg_engine import DSN_VARIABLE, LabError, _parse
 from oddrow.schema import SchemaError
+from test_diff import PARAMETER_PAIRS
 
 HAS_DRIVER = importlib.util.find_spec("psycopg") is not None
 DSN = os.environ.get(DSN_VARIABLE)
@@ -138,6 +139,17 @@ class PostgresTests(unittest.TestCase):
         self.check("PASS", old, "SELECT SUM(a) / COUNT(id) FROM t", ddl=T)
         self.check("FAIL", old, "SELECT SUM(a) / COUNT(a) FROM t", ddl=T)
 
+    def test_parameters(self):
+        for verdict, old, new in PARAMETER_PAIRS:
+            old, new = old.replace("$1 IS NULL", "$1::text IS NULL"), new.replace("$1 IS NULL", "$1::text IS NULL")
+            for seed in range(3):
+                with self.subTest(old=old, seed=seed):
+                    report = self.check(verdict, old, new, seed=seed)
+                    if verdict == "FAIL":
+                        self.assertIn("-- Run both queries with $1 = ", report["counterexample"]["setup_sql"])
+        self.check("PASS", "SELECT id FROM t WHERE s LIKE '%' || $1 AND tz > $2 AND a = $3::int",
+                   "SELECT id FROM t WHERE tz > $2 AND s LIKE '%' || $1 AND $3 = a", ddl=T)
+
     def test_several_exact_values_at_once(self):
         ddl = """CREATE TABLE p (id INT PRIMARY KEY, city TEXT, kind TEXT, open_year INT);
         CREATE TABLE v (id INT PRIMARY KEY, p_id INT REFERENCES p(id), grade TEXT, score INT);"""
@@ -243,7 +255,7 @@ class PostgresTests(unittest.TestCase):
                 self.check("ERROR", good, bad, "not_allowed")
         self.check("ERROR", good, "SELECT 1; DROP TABLE orders", "new_query_failed")
         self.check("ERROR", "SELECT nope FROM orders", good, "old_query_failed")
-        self.check("INCONCLUSIVE", good, "SELECT id FROM orders WHERE id = $1", "unsupported")
+        self.check("INCONCLUSIVE", good, "SELECT id FROM orders WHERE ARRAY[1] = $1", "unsupported")
         for clock in ("SELECT now()", "SELECT id FROM orders WHERE placed < CURRENT_DATE", "SELECT random()",
                       "SELECT id FROM orders WHERE placed = 'today'", "SELECT localtimestamp"):
             with self.subTest(clock):

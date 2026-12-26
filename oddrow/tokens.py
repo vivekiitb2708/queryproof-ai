@@ -6,7 +6,8 @@ import re
 _TOKEN = re.compile(r"""
     (?P<space>\s+|--[^\n]*|/\*.*?(?:\*/|\Z))
   | (?P<string>'(?:[^']|'')*')
-  | (?P<name>"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\]|[^\W\d]\w*)
+  | (?P<name>"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\]|[^\W\d][\w$]*)
+  | (?P<parameter>\$\d+)
   | (?P<number>\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)
   | (?P<symbol>.)
 """, re.S | re.X)
@@ -37,6 +38,11 @@ def has_top_level_order(sql: str) -> bool:
             return True
         previous = text if kind == "name" else ""
     return False
+
+
+def highest_parameter(sql: str) -> int:
+    """The n of the highest $n in a query, or 0."""
+    return max((int(text[1:]) for kind, text in tokens(sql) if kind == "parameter"), default=0)
 
 
 def reads_a_table(sql: str) -> bool:
