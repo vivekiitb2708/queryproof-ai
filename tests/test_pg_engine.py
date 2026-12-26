@@ -131,7 +131,30 @@ class PostgresTests(unittest.TestCase):
     def test_old_query_errors_are_skipped_and_counted(self):
         old = "SELECT id, 10 / a FROM t"
         self.assertGreater(self.check("PASS", old, "SELECT id, 10 / a + 0 FROM t", ddl=T)["datasets_failed"], 10)
-        self.check("ERROR", "SELECT 1 / 0 FROM t", "SELECT 1", "old_query_failed", ddl=T)
+        self.check("INCONCLUSIVE", "SELECT 1 / 0 FROM t", "SELECT 1", "old_query_failed_on_data", ddl=T)
+
+    def test_a_query_that_only_fails_on_empty_tables_is_compared(self):
+        old = "SELECT SUM(a) / COUNT(*) FROM t"
+        self.check("PASS", old, "SELECT SUM(a) / COUNT(id) FROM t", ddl=T)
+        self.check("FAIL", old, "SELECT SUM(a) / COUNT(a) FROM t", ddl=T)
+
+    def test_several_exact_values_at_once(self):
+        ddl = """CREATE TABLE p (id INT PRIMARY KEY, city TEXT, kind TEXT, open_year INT);
+        CREATE TABLE v (id INT PRIMARY KEY, p_id INT REFERENCES p(id), grade TEXT, score INT);"""
+        join = "FROM p JOIN v ON v.p_id = p.id WHERE p.city = 'Lisbon' AND p.kind = 'museum' AND p.open_year = 1974 AND v.grade = 'gold'"
+        for seed in range(5):
+            self.check("FAIL", f"SELECT COUNT(*) {join} AND v.score > 88", f"SELECT COUNT(*) {join} AND v.score >= 88", ddl=ddl, seed=seed)
+
+    def test_nulls_do_not_break_a_unique_column(self):
+        self.check("FAIL", "SELECT a FROM t", "SELECT DISTINCT a FROM t", ddl="CREATE TABLE t (id INT PRIMARY KEY, a INT UNIQUE)")
+
+    def test_indexes(self):
+        ddl = """CREATE TABLE t (id INT PRIMARY KEY, a INT, b INT, s TEXT);
+        CREATE UNIQUE INDEX one ON t (a); CREATE INDEX two ON t USING hash (b);
+        CREATE UNIQUE INDEX three ON t (lower(s)); CREATE UNIQUE INDEX four ON t (b) WHERE a > 5;"""
+        self.check("PASS", "SELECT a FROM t WHERE a IS NOT NULL", "SELECT DISTINCT a FROM t WHERE a IS NOT NULL", ddl=ddl)
+        self.check("PASS", "SELECT lower(s) FROM t WHERE s IS NOT NULL", "SELECT DISTINCT lower(s) FROM t WHERE s IS NOT NULL", ddl=ddl)
+        self.check("FAIL", "SELECT b FROM t", "SELECT DISTINCT b FROM t", ddl=ddl)
 
     def test_timestamps_and_time_zones(self):
         old, new = "SELECT tz AT TIME ZONE 'UTC' FROM t", "SELECT CAST(tz AS TIMESTAMP) FROM t"
@@ -193,7 +216,8 @@ class PostgresTests(unittest.TestCase):
             ("CREATE TABLE t (x INT, EXCLUDE (x WITH =))", "exclusion"),
             ("CREATE TABLE t (x INT) PARTITION BY RANGE (x)", "partitioned"),
             ("CREATE TABLE t AS SELECT 1 AS x", "AS SELECT"),
-            ("CREATE TABLE t (x INT);\nCREATE INDEX i ON t (x)", "Line 2: only CREATE TABLE"),
+            ("CREATE TABLE t (x INT);\nCREATE VIEW v AS SELECT 1", "Line 2: only CREATE TABLE and CREATE INDEX"),
+            ("CREATE TABLE t (x INT);\nCREATE INDEX i ON t (nope)", "Line 2: PostgreSQL could not read this index"),
             ("CREATE TABLE t (x INT);\nCREATE TABLE u (x WRONG)", "Line 2: PostgreSQL could not"),
             ("CREATE TABLE t (x INT REFERENCES missing(id))", "missing"),
             ("  ", "empty"),

@@ -6,7 +6,7 @@ Searches for a small set of rows on which two `SELECT` queries give different an
 oddrow diff old.sql new.sql --schema schema.sql
 ```
 
-`schema.sql` holds ordinary `CREATE TABLE` statements. No rows, credentials or network access are needed. From Python, use `oddrow.diff(old, new, schema)`.
+`schema.sql` holds ordinary `CREATE TABLE` statements, and `CREATE INDEX` if you have them. No rows, credentials or network access are needed. From Python, use `oddrow.diff(old, new, schema)`.
 
 ## Verdicts
 
@@ -39,7 +39,7 @@ flowchart LR
     C --> G[Generate small valid databases]
     G --> R[Run both queries]
     R -->|same| G
-    R -->|different| O{Same with rows read in reverse?}
+    R -->|different| O{Same with the rows in other orders?}
     O -->|no| U[Skip: order is open]
     O -->|yes| K[Remove rows, simplify values]
     K --> F[Replay and report FAIL]

@@ -63,6 +63,38 @@ class DiffTests(unittest.TestCase):
             with self.subTest(new):
                 self.assertGreater(self.check("PASS", old, new)["datasets_compared"], 100)
 
+    def test_several_exact_values_at_once(self):
+        ddl = """CREATE TABLE p (id INT PRIMARY KEY, city TEXT, kind TEXT, open_year INT);
+        CREATE TABLE v (id INT PRIMARY KEY, p_id INT REFERENCES p(id), grade TEXT, score INT);"""
+        join = "FROM p JOIN v ON v.p_id = p.id WHERE p.city = 'Lisbon' AND p.kind = 'museum' AND p.open_year = 1974 AND v.grade = 'gold'"
+        for seed in range(5):
+            with self.subTest(seed):
+                self.check("FAIL", f"SELECT COUNT(*) {join} AND v.score > 88", f"SELECT COUNT(*) {join} AND v.score >= 88", ddl=ddl, seed=seed)
+
+    def test_nulls_do_not_break_a_unique_column(self):
+        self.check("FAIL", "SELECT a FROM t", "SELECT DISTINCT a FROM t", ddl="CREATE TABLE t (id INT PRIMARY KEY, a INT UNIQUE)")
+
+    def test_large_groups(self):
+        self.check("FAIL", "SELECT status FROM orders GROUP BY status HAVING COUNT(*) > 50",
+                   "SELECT status FROM orders GROUP BY status HAVING COUNT(*) >= 50", time_limit=20.0)
+
+    def test_joins_between_different_types(self):
+        self.check("PASS", "SELECT t.a FROM t JOIN u ON t.a = u.b", "SELECT t.a FROM u JOIN t ON u.b = t.a", ddl="CREATE TABLE t (a INT); CREATE TABLE u (b TEXT)")
+
+    def test_key_that_sqlite_cannot_check(self):
+        ddl = "CREATE TABLE p (a INT, b INT); CREATE TABLE c (x INT REFERENCES p(a))"
+        report = self.check("FAIL", "SELECT x FROM c", "SELECT x FROM c JOIN p ON p.a = c.x", ddl=ddl)
+        self.assertIn("not unique", report["assumptions"][0])
+        self.check("PASS", "SELECT x FROM c WHERE x IS NOT NULL", "SELECT x FROM c WHERE x IN (SELECT a FROM p)", ddl=ddl)
+
+    def test_open_row_order_is_never_a_failure(self):
+        for old, new in (("SELECT a FROM t LIMIT 2", "SELECT a FROM (SELECT * FROM t ORDER BY b) LIMIT 2"),
+                         ("SELECT a, b FROM t GROUP BY a", "SELECT a, b FROM (SELECT * FROM t ORDER BY b DESC) GROUP BY a"),
+                         ("SELECT a, ROW_NUMBER() OVER (ORDER BY b) FROM t", "SELECT a, ROW_NUMBER() OVER (ORDER BY b) FROM (SELECT * FROM t ORDER BY a)")):
+            for seed in range(6):
+                with self.subTest(old=old, seed=seed):
+                    self.assertNotEqual(diff(old, new, "CREATE TABLE t (a INT, b INT)", seed=seed)["verdict"], "FAIL")
+
     def test_order_by_in_the_old_query_is_checked(self):
         old, new = "SELECT id FROM orders ORDER BY id", "SELECT id FROM orders ORDER BY id DESC"
         self.assertIn("different order", self.check("FAIL", old, new)["message"])

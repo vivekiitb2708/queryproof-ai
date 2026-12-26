@@ -10,16 +10,15 @@ from contextlib import contextmanager
 from decimal import Decimal
 import ipaddress
 import os
-from random import Random
 import re
 import secrets
 import time
 
 from .engine import MAX_ROWS, QueryResult
 from .engines import DATA_ERROR, ERROR, INCONCLUSIVE, Stop
-from .generate import Clues, Data, choose_rows
-from .schema import (MAX_COLUMNS, MAX_SCHEMA, MAX_TABLES, Column, ForeignKey, Schema, SchemaError,
-                     Table, _statements, _strip_leading, quote)
+from .generate import ROTATIONS, SHUFFLES, Clues, Data, arrange, choose_rows
+from .schema import (_STATEMENT, MAX_COLUMNS, MAX_SCHEMA, MAX_TABLES, Column, ForeignKey, Schema, SchemaError,
+                     Table, _statements, _strip_leading, is_index, quote)
 from .tokens import tokens, uses_current_time_postgres
 
 VERSION = 17
@@ -29,7 +28,6 @@ STATEMENT_TIMEOUT_MS = 2000
 MAX_BYTES = 1_000_000
 _PREFIX = "oddrow_tmp_"
 _STALE_SECONDS = 3600
-_ROTATIONS = 8
 
 _KINDS = {"int2": "integer", "int4": "integer", "int8": "integer", "float4": "real", "float8": "real",
           "text": "text", "varchar": "text", "bpchar": "text", "bool": "boolean", "date": "date",
@@ -136,16 +134,17 @@ def _run_ddl(conn, text: str) -> str:
         line += skipped
         if not statement.strip(" \t\r\n;"):
             continue
-        if not re.match(r"CREATE\s+TABLE\b", statement, re.I):
-            raise SchemaError(f"Line {line}: only CREATE TABLE statements are supported")
+        if not _STATEMENT.match(statement):
+            raise SchemaError(f"Line {line}: only CREATE TABLE and CREATE INDEX statements are supported")
+        what = "index" if is_index(statement) else "table"
         statement = statement.rstrip().rstrip(";")
         try:
             # A prepared statement can hold one command only.
             status = conn.execute(statement.replace("%", "%%"), (), prepare=True).statusmessage
         except psycopg.Error as exc:
-            raise SchemaError(f"Line {line}: PostgreSQL could not read this table: "
+            raise SchemaError(f"Line {line}: PostgreSQL could not read this {what}: "
                               f"{exc.diag.message_primary or 'unknown error'}") from exc
-        if status != "CREATE TABLE":
+        if status not in ("CREATE TABLE", "CREATE INDEX"):
             raise SchemaError(f"Line {line}: CREATE TABLE ... AS SELECT is not supported")
         kept.append(statement + ";")
     if not kept:
@@ -174,7 +173,7 @@ def _read_tables(conn) -> tuple[Table, ...]:
         if not 1 <= len(attributes) <= MAX_COLUMNS:
             raise SchemaError(f"{name}: between 1 and {MAX_COLUMNS} columns are supported")
         by_number = {a[0]: a[1] for a in attributes}
-        unique, keys = set(), []
+        keys = []
         for kind, columns, parent, parent_columns, deferrable, constraint in conn.execute(
                 "SELECT contype, conkey, confrelid, confkey, condeferrable, conname FROM pg_constraint "
                 "WHERE conrelid = %s ORDER BY oid", (oid,)).fetchall():
@@ -182,13 +181,16 @@ def _read_tables(conn) -> tuple[Table, ...]:
                 raise SchemaError(f"{name}: constraint '{constraint}' is DEFERRABLE, which is not supported yet")
             if kind == "x":
                 raise SchemaError(f"{name}: exclusion constraint '{constraint}' is not supported yet")
-            if kind in ("p", "u") and len(columns) == 1:
-                unique.add(by_number[columns[0]])
             if kind == "f":
                 targets = dict(conn.execute("SELECT attnum, attname FROM pg_attribute WHERE attrelid = %s",
                                             (parent,)).fetchall())
                 keys.append(ForeignKey(tuple(by_number[c] for c in columns), names[parent],
                                        tuple(targets[c] for c in parent_columns)))
+        # Partial and expression indexes are left to PostgreSQL to enforce.
+        unique_sets = [tuple(by_number[n] for n in numbers) for (numbers,) in conn.execute(
+            "SELECT string_to_array(indkey::text, ' ')::int[] FROM pg_index WHERE indrelid = %s AND indisunique "
+            "AND indpred IS NULL AND indexprs IS NULL AND indnatts = indnkeyatts ORDER BY indexrelid", (oid,)).fetchall()]
+        unique = {members[0] for members in unique_sets if len(members) == 1}
         columns = []
         for _, column, typname, typtype, modifier, not_null, generated, shown in attributes:
             if generated:
@@ -199,7 +201,7 @@ def _read_tables(conn) -> tuple[Table, ...]:
             if kind is None:
                 raise SchemaError(f"{name}.{column}: type '{shown}' is not supported yet")
             columns.append(Column(column, kind, not not_null, column in unique))
-        tables.append(Table(name, tuple(columns), tuple(keys)))
+        tables.append(Table(name, tuple(columns), tuple(keys), tuple(unique_sets)))
     return tuple(tables)
 
 
@@ -247,6 +249,7 @@ class PostgresEngine:
     def __init__(self, conn, admin, ddl: str, time_zone: str):
         self._conn, self._admin, self._time_zone = conn, admin, time_zone
         self._loaded: tuple | None = None
+        self._single: set[str] = set()  # Queries known to be one statement
         conn.execute(f"SET statement_timeout = {STATEMENT_TIMEOUT_MS}; SET lock_timeout = 1000; "
                      "SET idle_in_transaction_session_timeout = 60000; SET cursor_tuple_fraction = 1; "
                      "SET jit = off; SET standard_conforming_strings = on; SET DateStyle = 'ISO, YMD'; "
@@ -261,68 +264,57 @@ class PostgresEngine:
 
     # Storing rows
 
-    def _begin(self) -> None:
-        self._conn.execute("ROLLBACK; BEGIN" if self._loaded else "BEGIN")
-
-    def _insert_sql(self, table: Table, count: int = 1) -> str:
-        columns = ", ".join(quote(c.name) for c in table.columns).replace("%", "%%")
-        row = "(" + ", ".join(["%s"] * len(table.columns)) + ")"
+    def _insert_sql(self, table: Table, rows: list[tuple]) -> str:
+        """One statement, so that a row may refer to another row in the same table."""
+        columns = ", ".join(quote(c.name) for c in table.columns)
+        values = ",".join("(" + ",".join(map(_literal, row)) + ")" for row in rows)
         # Identity columns get explicit values, like any other key.
-        return (f"INSERT INTO {quote(table.name).replace('%', '%%')} ({columns}) "
-                f"OVERRIDING SYSTEM VALUE VALUES {', '.join([row] * count)}")
+        return f"INSERT INTO {quote(table.name)} ({columns}) OVERRIDING SYSTEM VALUE VALUES {values}"
 
-    def generate(self, clues: Clues, seed: int) -> Data:
-        psycopg = _driver()
-        self._begin()
+    def _restart(self) -> str:
+        """SQL that forgets the current rows."""
+        begin = "ROLLBACK; BEGIN" if self._loaded else "BEGIN"
         self._loaded = ((), 0)
-        statements = {t.name: self._insert_sql(t) for t in self.schema.tables}
+        return begin
 
-        def insert(table: Table, values: tuple) -> bool:
-            self._conn.execute("SAVEPOINT one_row")
+    def generate(self, clues: Clues, seed: int, stretch: bool = False) -> Data:
+        psycopg = _driver()
+        self._conn.execute(self._restart())
+
+        def attempt(table: Table, rows: list[tuple]) -> bool:
             try:
-                self._conn.execute(statements[table.name],
-                                   [_stored(c.kind, v) for c, v in zip(table.columns, values)])
+                self._conn.execute(f"SAVEPOINT some_rows; {self._insert_sql(table, rows)}; RELEASE SAVEPOINT some_rows")
             except (psycopg.errors.IntegrityError, psycopg.errors.DataError):
-                self._conn.execute("ROLLBACK TO SAVEPOINT one_row")
+                self._conn.execute("ROLLBACK TO SAVEPOINT some_rows")
                 return False
             except psycopg.Error as exc:  # For example, a CHECK that calls a forbidden function.
                 raise SchemaError(f"{table.name}: PostgreSQL could not store any row: "
                                   f"{exc.diag.message_primary or 'the connection was lost'}") from exc
-            self._conn.execute("RELEASE SAVEPOINT one_row")
             return True
 
-        data = choose_rows(self.schema, clues, seed, insert)
-        data = {t.name: [tuple(_stored(c.kind, v) for c, v in zip(t.columns, row)) for row in data[t.name]]
-                for t in self.schema.tables}
+        def store(table: Table, rows: list[tuple]) -> list[tuple]:
+            rows = [tuple(_stored(c.kind, v) for c, v in zip(table.columns, row)) for row in rows]
+            # Nearly always every row is fine, so try them together first.
+            return rows if attempt(table, rows) else [row for row in rows if attempt(table, [row])]
+
+        data = choose_rows(self.schema, clues, seed, store, stretch)
         self._loaded = (data, 0)
         return data
 
     def _load(self, data: Data, layout: int = 0) -> None:
         if self._loaded and self._loaded[0] is data and self._loaded[1] == layout:
             return
-        self._begin()
-        self._loaded = ((), 0)
+        steps = [self._restart()]
         if layout:
             # Same rows, but stored and joined in another order.
-            self._conn.execute("SET LOCAL enable_hashjoin = off; SET LOCAL enable_hashagg = off")
-        for table in self.schema.tables:
-            rows = data[table.name]
-            if rows:
-                if layout == 1:
-                    rows = rows[::-1]
-                elif layout > _ROTATIONS:
-                    rows = Random(layout).sample(rows, len(rows))
-                elif layout:
-                    start = (layout - 1) % len(rows)
-                    rows = rows[start:] + rows[:start]
-                values = [v for row in rows for v in row]
-                # One statement, so a row may refer to another row in the same table.
-                self._conn.execute(self._insert_sql(table, len(rows)), values)
+            steps.append("SET LOCAL enable_hashjoin = off; SET LOCAL enable_hashagg = off")
+        steps += [self._insert_sql(t, arrange(data[t.name], layout)) for t in self.schema.active if data[t.name]]
+        self._conn.execute("; ".join(steps))
         self._loaded = (data, layout)
 
     def layouts(self, data: Data, thorough: bool) -> int:
         """As generated, reversed, then rotated until every row has been first, then shuffled."""
-        return 1 + _ROTATIONS + (60 if thorough else 0)
+        return 1 + ROTATIONS + (SHUFFLES if thorough else 0)
 
     def is_valid(self, data: Data) -> bool:
         psycopg = _driver()
@@ -335,13 +327,14 @@ class PostgresEngine:
     # Running queries
 
     def check(self, old: str, new: str) -> None:
-        """Find queries that PostgreSQL rejects before any rows exist."""
+        """Find queries that PostgreSQL rejects before any rows exist.
+
+        A query that only stops with a data error is fine: x / COUNT(*) fails on empty
+        tables and works on others.
+        """
         empty = {t.name: [] for t in self.schema.tables}
         for sql, which in ((old, "old"), (new, "new")):
-            result = self.query(sql, which, empty)
-            if result.status == DATA_ERROR:
-                raise Stop(ERROR, f"{which}_query_failed",
-                           f"The {which} query fails even on empty tables: {result.detail}")
+            self.query(sql, which, empty)
 
     def query(self, sql: str, which: str, data: Data, layout: int = 0) -> QueryResult:
         psycopg = _driver()
@@ -350,18 +343,28 @@ class PostgresEngine:
         if first not in ("SELECT", "WITH", "VALUES", "TABLE", "("):
             raise Stop(ERROR, "not_allowed", f"{name} is not a plain SELECT.")
         self._load(data, layout)
-        self._conn.execute("SAVEPOINT one_query; SET LOCAL transaction_read_only = on")
+        start = "SAVEPOINT one_query; SET LOCAL transaction_read_only = on"
+        declare = f"DECLARE oddrow_rows NO SCROLL CURSOR FOR {sql}\n"
+        fetch = f"FETCH FORWARD {MAX_ROWS + 1} FROM oddrow_rows; ROLLBACK TO SAVEPOINT one_query"
         try:
             cursor = self._conn.cursor()
-            # A cursor accepts only a query, and preparing it accepts only one statement.
-            cursor.execute(f"DECLARE oddrow_rows NO SCROLL CURSOR FOR {sql}".replace("%", "%%"), (), prepare=True)
-            cursor.execute(f"FETCH FORWARD {MAX_ROWS + 1} FROM oddrow_rows")
+            if sql in self._single:
+                cursor.execute(f"{start}; {declare}; {fetch}")
+            else:
+                self._conn.execute(start)
+                # A cursor accepts only a query, and preparing it accepts only one statement.
+                cursor.execute(declare.replace("%", "%%"), (), prepare=True)
+                self._single.add(sql)
+                cursor.execute(fetch)
+            while not (cursor.statusmessage or "").startswith("FETCH"):
+                cursor.nextset()
             return self._result(cursor, name)
         except psycopg.Error as exc:
-            return self._failed(exc, name, which)
-        finally:
             if not self._conn.closed:
                 self._conn.execute("ROLLBACK TO SAVEPOINT one_query")
+            result = self._failed(exc, name, which)
+            self._single.add(sql)  # A data error means that it parsed as one statement.
+            return result
 
     @staticmethod
     def _result(cursor, name: str) -> QueryResult:

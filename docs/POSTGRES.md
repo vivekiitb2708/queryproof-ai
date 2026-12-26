@@ -40,9 +40,9 @@ Each run creates its own temporary database, checks any difference in a second n
 
 PostgreSQL reads your `CREATE TABLE` text, and OddRow reads the tables back from its catalog.
 
-- **Constraints:** primary keys, foreign keys, `NOT NULL`, `UNIQUE` and `CHECK`, including keys of several columns.
+- **Constraints:** primary keys, foreign keys, `NOT NULL`, `UNIQUE` and `CHECK`, including keys of several columns, and indexes.
 - **Types:** `smallint`, `integer`, `bigint`, `numeric`, `real`, `double precision`, `text`, `varchar`, `char`, `boolean`, `date`, `timestamp` and `timestamptz`.
-- **Rejected with a clear message:** other types, generated columns, deferrable and exclusion constraints, partitioned and inherited tables, and any statement other than `CREATE TABLE`.
+- **Rejected with a clear message:** other types, generated columns, deferrable and exclusion constraints, partitioned and inherited tables, and any statement other than `CREATE TABLE` and `CREATE INDEX`.
 
 ## What to know about results
 

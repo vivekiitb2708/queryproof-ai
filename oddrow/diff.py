@@ -15,13 +15,14 @@ import time
 
 from .engine import QueryResult, _cell
 from .engines import DATA_ERROR, ERROR, FAIL, INCONCLUSIVE, PASS, SqliteEngine, Stop
-from .generate import Data, find_clues, infer_dates
+from .generate import Data, find_clues, infer_dates, limit_to_needed
 from .schema import Schema, read_schema
 from .tokens import has_top_level_order, reads_a_table
 
 EXIT_CODES = {PASS: 0, FAIL: 1, INCONCLUSIVE: 2, ERROR: 3}
 ENGINES = ("sqlite", "postgres")
 _ROUNDING = 1e-9
+_PATIENCE = 4
 
 
 @dataclass
@@ -114,7 +115,7 @@ def _shrink(pair: _Pair, data: Data, deadline: float) -> Data:
     changed = True
     while changed and time.monotonic() < deadline:
         changed = False
-        for name in reversed(list(data)):  # Children first, so parents can go too.
+        for name in [t.name for t in reversed(pair.engine.schema.active)]:  # Children first, so parents can go too.
             for i in reversed(range(len(data[name]))):
                 candidate = {**data, name: data[name][:i] + data[name][i + 1:]}
                 if keeps(candidate):
@@ -188,7 +189,10 @@ def diff(old: str, new: str, schema: str | Schema, *, ordered: bool | None = Non
 
 def _compare(engine, old: str, new: str, ordered: bool | None, tolerance: float,
              datasets: int, seed: int, time_limit: float) -> dict:
-    engine.schema, assumptions = infer_dates(engine.schema, old, new)
+    engine.schema, assumptions = infer_dates(limit_to_needed(engine.schema, old, new), old, new)
+    assumptions += [f"SQLite cannot check the key {t.name}({', '.join(k.columns)}), because its target in "
+                    f"{k.parent} is not unique. The generated rows still follow it."
+                    for t in engine.schema.active for k in t.foreign_keys if not k.enforced]
     pair = _Pair(old, new, engine, has_top_level_order(old) if ordered is None else ordered, tolerance)
     report = {"verdict": "", "reason": "", "message": "", "datasets_requested": datasets,
               "datasets_compared": 0, "datasets_unstable": 0, "seed": seed, "max_rows_per_table": 0,
@@ -212,14 +216,18 @@ def _compare(engine, old: str, new: str, ordered: bool | None, tolerance: float,
 
 
 def _search(pair: _Pair, report: dict, finish, datasets: int, seed: int, deadline: float) -> dict:
-    clues = find_clues(pair.old, pair.new)
+    clues = find_clues(pair.old, pair.new, schema=pair.engine.schema)
     answers_seen = set()
     rounding = False
-    for number in range(datasets):
+    # If the answer never changes, keep looking for data that the queries react to.
+    for number in range(datasets * _PATIENCE):
+        if number >= datasets and (len(answers_seen) > 1 or not report["datasets_compared"] or report["datasets_unstable"] or rounding
+                                   or not reads_a_table(pair.old + " " + pair.new)):
+            break
         if time.monotonic() > deadline:
-            raise Stop(INCONCLUSIVE, "limit", f"Time ran out after {number} of {datasets} databases, "
+            raise Stop(INCONCLUSIVE, "limit", f"Time ran out after {number} databases, "
                                                "with no difference found so far.")
-        data = pair.engine.generate(clues, seed * 1_000_003 + number)
+        data = pair.engine.generate(clues, seed * 1_000_003 + number, stretch=number >= datasets)
         kind, old, new = pair.outcome(data)
         if kind == "failed":
             report["datasets_failed"] += 1
