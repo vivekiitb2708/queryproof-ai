@@ -99,9 +99,6 @@ class DiffTests(unittest.TestCase):
     def test_nulls_do_not_break_a_unique_column(self):
         self.check("FAIL", "SELECT a FROM t", "SELECT DISTINCT a FROM t", ddl="CREATE TABLE t (id INT PRIMARY KEY, a INT UNIQUE)")
 
-    def test_nulls_do_not_break_a_unique_column(self):
-        self.check("FAIL", "SELECT a FROM t", "SELECT DISTINCT a FROM t", ddl="CREATE TABLE t (id INT PRIMARY KEY, a INT UNIQUE)")
-
     def test_large_groups(self):
         self.check("FAIL", "SELECT status FROM orders GROUP BY status HAVING COUNT(*) > 50",
                    "SELECT status FROM orders GROUP BY status HAVING COUNT(*) >= 50", time_limit=20.0)
