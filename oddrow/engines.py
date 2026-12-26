@@ -62,7 +62,7 @@ class SqliteEngine:
         denied = []
         result = _run(sql, "", factory=lambda _: open_database(self.schema, data, layout),
                       table_policy=self.schema.policy, functions=_FUNCTIONS,
-                      on_deny=lambda *what: denied.append(what),
+                      on_deny=lambda *what: denied.append(what), max_columns=2_000,
                       parameters={str(n): v for n, v in enumerate(data.get(PARAMETERS, [()])[0], 1)})
         if result.status == "OK":
             return result
